@@ -84,8 +84,8 @@ p{margin:0}a{color:inherit}
 .navbar .logo i{height:clamp(40px,4.2vw,58px);filter:drop-shadow(0 2px 8px #0002)}
 .navbar_sound{color:#fff;padding:.5rem;opacity:.9}.navbar_sound svg{width:22px;height:30px}
 .pill,.rbtn{background:#fff;color:#111;border:0;box-shadow:0 6px 20px #0000001a;cursor:pointer;display:grid;place-items:center;text-decoration:none}
-.pill img{height:58px;width:auto;display:block;margin:-5px -.6rem -5px 0}
-.pill{height:48px;padding:0 1.8rem;border-radius:999px;font:700 1rem "Nunito",sans-serif;color:#1d3f7c}
+.pill img{height:34px;width:auto;display:block}
+.pill{height:48px;padding:0 1.3rem;border-radius:999px;font:700 1rem "Nunito",sans-serif;color:#1d3f7c}
 .rbtn{width:52px;height:52px;border-radius:50%}.rbtn svg{width:22px;height:22px}
 .rbtn[aria-pressed=true]{color:var(--taste-2)}.rbtn[aria-pressed=true] path{fill:currentColor}
 .menu{position:absolute;right:2.5rem;top:calc(2rem + 62px);min-width:15rem;padding:.75rem;border-radius:1.25rem;background:#fff;color:#111;box-shadow:0 16px 40px #0002;display:flex;flex-direction:column}
@@ -136,6 +136,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .corner.bl{bottom:-1rem;left:-1rem;border-width:0 0 1px 1px}.corner.br{bottom:-1rem;right:-1rem;border-width:0 1px 1px 0}
 .hud_left,.hud_right{display:flex;flex-direction:column;justify-content:center;gap:var(--p-l)}
 .hud_right{align-items:flex-end;margin-left:auto}
+.potfly{position:fixed;left:50%;top:43%;z-index:4;pointer-events:none;visibility:hidden}
+.potfly img{display:block;height:var(--ph,78vh);width:auto;filter:drop-shadow(0 30px 40px #0003)}
 .progress{position:fixed;top:.9rem;left:var(--page);right:var(--page);height:1px;background:var(--w10);z-index:21;pointer-events:none}
 .scroll_indicator{position:relative;height:100%;width:calc(var(--p,0)*100%)}
 .scroll_indicator i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
@@ -150,6 +152,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .bnav svg{width:18px;height:18px}
 @media (max-width:767px){.hud_left{display:none}.bnav a{width:2.5rem}}
 </style>
+<div class="potfly" aria-hidden="true"><img alt=""></div>
 <div class="progress" hidden><div class="scroll_indicator"><i class="si-halo"></i><i class="si-mid"></i><i class="si-core"></i><i class="si-hot"></i></div></div>
 <div class="hud" aria-hidden="true">
   <div class="hud_frame">
@@ -211,10 +214,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .dock{position:absolute;left:50%;bottom:4.4rem;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:.9rem;padding:.4rem;border-radius:999px;background:#ffffff59;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .dock{gap:0}.dock .rbtn{width:46px;height:46px;box-shadow:none}.dock .rbtn svg{width:18px;height:18px}
 .socials{position:absolute;right:2.4rem;bottom:2.2rem;z-index:3;display:flex;gap:2rem}
-.socials a{width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;color:#fff;display:grid;place-items:center}
+.socials a{width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;color:#fff;display:grid;place-items:center;background:#fff0;transition:background-color .35s var(--ease-out),color .35s var(--ease-out),transform .45s cubic-bezier(.34,1.56,.64,1),border-color .35s}
 .discover[hidden]{display:none!important}
 .socials a{filter:drop-shadow(0 2px 6px #0003)}
-.socials a:hover{background:#ffffff33}.socials svg{width:24px;height:24px}
+.socials a:hover,.socials a:focus-visible{background:#fff;color:#111;border-color:#fff;transform:scale(1.12)}
+.socials a svg{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}.socials a:hover svg{transform:scale(1.05) rotate(-6deg)}.socials svg{width:24px;height:24px}
 @media (max-width:700px){.dock{bottom:5.2rem}.socials{right:1rem;bottom:1.4rem;gap:.6rem}.socials a{width:44px;height:44px}.carousel_nav{left:1rem;bottom:1.6rem;width:45%}}
 .titles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .titles h2{position:absolute;inset:auto 0 0;font-size:clamp(1.75rem,3vw,2.6rem);text-wrap:balance}
@@ -293,6 +297,20 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
   <p data-anim="lines" data-i18n="b4p">Un dosage mesuré pour laisser le goût du fruit passer devant. Texte d'exemple à remplacer.</p>
 </div></section>
 
+<!-- ============ LA GAMME (pots en vague) ============ -->
+<style>
+.range{position:relative;min-height:100svh;overflow:hidden;display:grid;place-items:center}
+.range_title{position:absolute;inset:auto 0 50%;transform:translateY(50%);text-align:center;font:italic 900 clamp(4rem,14vw,13rem)/.9 var(--f-head);text-transform:uppercase;color:#ffffff38;white-space:nowrap;pointer-events:none}
+.range_row{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(.5rem,2vw,2rem);width:100%;padding:0 var(--page)}
+.range_row button{flex:1 1 0;max-width:280px;background:none;border:0;padding:0;cursor:pointer;will-change:transform}
+.range_row img{width:100%;height:auto;display:block;filter:drop-shadow(0 24px 30px #0003);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.range_row button:hover img{transform:scale(1.08) rotate(-4deg)}
+</style>
+<section class="section range" id="gamme-all">
+  <div class="range_title" data-i18n="range">La gamme</div>
+  <div class="range_row"></div>
+</section>
+
 <!-- ============ FAQ ============ -->
 <style>
 .faq{min-height:70svh;padding:var(--nav-h) var(--p-xxh) calc(var(--p-xxh) + 4rem)}
@@ -356,14 +374,14 @@ const FAQ = {
   ["Where can I buy your ice creams?","Sample answer: shops, partner stores or delivery."],
   ["How should I store them?","Sample answer: keep them in the freezer and never refreeze once thawed."]]};
 const I18N = {
- fr:{mHome:"Accueil",mFlav:"Les saveurs",mBen:"Avantages",title:"Joyca — Glaces",discover:"Scroller pour découvrir",stage:"Carrousel des saveurs, glisser pour changer",pick:"Choisir une saveur",prev:"Saveur précédente",next:"Saveur suivante",
+ fr:{range:"La gamme",pickR:"Voir",mHome:"Accueil",mFlav:"Les saveurs",mBen:"Avantages",title:"Joyca — Glaces",discover:"Scroller pour découvrir",stage:"Carrousel des saveurs, glisser pour changer",pick:"Choisir une saveur",prev:"Saveur précédente",next:"Saveur suivante",
   b1s:"Colorants artificiels",b1t:"Couleurs naturelles",b1p:"Nos teintes viennent des fruits et des plantes, rien d'autre. Texte d'exemple à remplacer.",
   b2s:"Arômes artificiels",b2t:"Des vrais fruits",b2p:"Des fruits mûrs et des ingrédients que l'on reconnaît. Texte d'exemple à remplacer.",
   b3s:"Graisses végétales",b3t:"Lait et crème",b3p:"Une base lactée pour une texture onctueuse, cuillère après cuillère. Texte d'exemple à remplacer.",
   b4s:"Sucre en excès",b4t:"Juste sucrée",b4p:"Un dosage mesuré pour laisser le goût du fruit passer devant. Texte d'exemple à remplacer.",
   faqT:"Foire aux<br>questions",
   nb1:"Couleurs",nb2:"Arômes",nb3:"Lait et crème",nb4:"Sucre",lang:"Langue"},
- en:{mHome:"Home",mFlav:"Flavours",mBen:"Benefits",title:"Joyca — Ice cream",discover:"Scroll to discover",stage:"Flavour carousel, drag to change",pick:"Choose a flavour",prev:"Previous flavour",next:"Next flavour",
+ en:{range:"The range",pickR:"See",mHome:"Home",mFlav:"Flavours",mBen:"Benefits",title:"Joyca — Ice cream",discover:"Scroll to discover",stage:"Flavour carousel, drag to change",pick:"Choose a flavour",prev:"Previous flavour",next:"Next flavour",
   b1s:"Artificial colourings",b1t:"Natural colours",b1p:"Our colours come from fruit and plants, nothing else. Sample text to replace.",
   b2s:"Artificial flavourings",b2t:"Real fruit",b2p:"Ripe fruit and ingredients you can recognise. Sample text to replace.",
   b3s:"Vegetable fats",b3t:"Milk and cream",b3p:"A dairy base for a smooth texture, spoonful after spoonful. Sample text to replace.",
@@ -397,6 +415,7 @@ $$(".locale button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.lan
 const setTaste=i=>{root.style.setProperty("--taste-1",FLAVORS[i].c1);root.style.setProperty("--taste-2",FLAVORS[i].c2)};
 const MQC=["#d6a636","#2f7a74","#4f8530","#c3303a"];
 const setBg=i=>{root.style.setProperty("--mqc",MQC[i]);root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
+$(".range_row").innerHTML=["pot-bbcute.png?v=2","pot-mango.png?v=2","pot-sweet.png?v=2","pot-tomata.png?v=2"].map((u,i)=>`<button type="button" data-go="${i}" aria-label="${esc(FLAVORS[i].name)}"><img src="${u}" alt=""></button>`).join("");
 $(".hero_desc").innerHTML=FLAVORS.map(f=>`<p data-anim="lines">${esc(f.hero)}</p>`).join("");
 $(".marquees").innerHTML=FLAVORS.map((f,i)=>{const w=`<span>${esc(f.name)}</span>`.repeat(4);return `<div class="mq mq-${i}"><div class="track">${w}${w}</div></div>`}).join("");
 $(".mq").style.visibility="visible"; setBg(0);
@@ -566,7 +585,26 @@ if(!reduce){
   gsap.to(".bgfx",{yPercent:-28,ease:"none",scrollTrigger:sc});
   gsap.to(".ingfx",{yPercent:-20,ease:"none",scrollTrigger:sc});
   gsap.to(".clouds",{yPercent:22,ease:"none",scrollTrigger:sc});
-  gsap.to(".stage",{yPercent:18,scale:.82,ease:"none",scrollTrigger:sc});
+  // le pot quitte l'accueil et suit le défilement (comme la canette de la vidéo)
+  const POTSRC=["pot-bbcute.png?v=2","pot-mango.png?v=2","pot-sweet.png?v=2","pot-tomata.png?v=2"];
+  const fly=$(".potfly"), flyImg=$(".potfly img"), small=matchMedia("(max-width:700px)");
+  const setPot=i=>{flyImg.src=POTSRC[i]};
+  POTSRC.forEach(u=>{const im=new Image();im.src=u}); setPot(car.index);
+  changed.push(i=>setPot(i));
+  const sizeFly=()=>fly.style.setProperty("--ph",(78*Math.min(1,innerWidth/innerHeight/1.6))+"vh");
+  sizeFly(); addEventListener("resize",sizeFly); gsap.set(fly,{xPercent:-50,yPercent:-50});
+  const X=v=>()=>(small.matches?v*.35:v)*innerWidth/100, Y=v=>()=>v*innerHeight/100, S=v=>()=>small.matches?Math.min(v,1.3):v;
+  // bascule entre le pot 3D de l'accueil et le pot qui voyage
+  ScrollTrigger.create({trigger:".gamme",start:"top+=2 top",end:"max",
+    onToggle:st=>{gsap.set(fly,{visibility:st.isActive?"visible":"hidden"});gsap.set(".stage",{autoAlpha:st.isActive?0:1})}});
+  const tl=gsap.timeline({defaults:{ease:"power1.inOut"},scrollTrigger:{trigger:".gamme",start:"top top",endTrigger:"#b4",end:"bottom bottom",scrub:.8,invalidateOnRefresh:true}});
+  tl.fromTo(fly,{x:0,y:0,scale:1,rotation:-8},{x:X(24),y:Y(8),scale:S(1.25),rotation:-14,duration:1})   // fiche saveur : à droite, plus grand
+    .to(fly,{x:X(25),y:Y(32),scale:S(2.5),rotation:8,duration:1})     // avantage 1 : gros plan sur le haut
+    .to(fly,{x:X(23),y:Y(4),scale:S(2.7),rotation:-6,duration:1})     // avantage 2 : l'étiquette
+    .to(fly,{x:X(26),y:Y(-26),scale:S(2.5),rotation:7,duration:1})    // avantage 3 : le bas du pot
+    .to(fly,{x:X(20),y:Y(2),scale:S(1.3),rotation:-10,duration:1});   // avantage 4 : recule
+  // sortie vers la gamme
+  gsap.fromTo(flyImg,{y:0,opacity:1},{y:()=>-innerHeight*.9,opacity:0,ease:"power2.in",immediateRender:false,scrollTrigger:{trigger:".range",start:"top bottom",end:"top 30%",scrub:.6,invalidateOnRefresh:true}});
   // sections suivantes : le texte glisse à vitesse différente, puis s'efface vers le haut
   $$(".profile_inner,.benefits_inner").forEach(el=>{
     gsap.fromTo(el,{y:90},{y:-90,ease:"none",scrollTrigger:{trigger:el.closest("section"),start:"top bottom",end:"bottom top",scrub:.6}});
@@ -584,6 +622,15 @@ $$(".benefits").forEach((sec,i)=>{const g=group(sec);gsap.set(sec,{"--line":0});
   toggle(sec,()=>{g.in({delay:.35});gsap.fromTo(sec,{"--line":0},{"--line":1,duration:.8,ease:"power3.out",delay:1,overwrite:true});blip(330);$$(".bnav a").forEach((a,j)=>a.classList.toggle("is-active",j===i))},
              ()=>{g.out();$$(".bnav a")[i].classList.remove("is-active")})});
 ScrollTrigger.create({trigger:"#b1",start:"top 60%",endTrigger:"#b4",end:"bottom 40%",onToggle:s=>gsap.to(".bnav",{autoAlpha:s.isActive?1:0,duration:.5,ease:"power2.inOut"})});
+// la gamme : les pots arrivent de la droite en vague, puis flottent
+{const pots=$$(".range_row button");
+ if(!reduce){
+  gsap.fromTo(pots,{xPercent:i=>260+i*60,yPercent:i=>40-i*10,rotation:i=>25+i*6},{xPercent:0,yPercent:0,rotation:i=>[-10,6,-6,10][i],ease:"power2.out",stagger:.08,
+    scrollTrigger:{trigger:".range",start:"top 85%",end:"center center",scrub:.8}});
+  gsap.fromTo(".range_title",{xPercent:30},{xPercent:-30,ease:"none",scrollTrigger:{trigger:".range",start:"top bottom",end:"bottom top",scrub:true}});
+  pots.forEach((b,i)=>gsap.to($("img",b),{y:-18,duration:1.4+i*.15,ease:"sine.inOut",yoyo:true,repeat:-1,delay:i*.25}));
+ }
+ pots.forEach(b=>b.addEventListener("click",()=>{goTo(+b.dataset.go+Math.round(car.target)-wrap(Math.round(car.target),0,N));scrollTo("#top")}));}
 // FAQ titre
 {const g=group($(".faq"));ScrollTrigger.create({trigger:".faq",start:"top 70%",once:true,onEnter:()=>g.in()})}
 // FAQ accordéon
