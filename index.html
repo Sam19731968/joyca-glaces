@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joyca — Glaces</title>
+<meta name="claude:search" content="Site one-page pour une marque de glaces en pot : loader avec pourcentage, carrousel de pots de glace en 3D dont la couleur d'ambiance change selon la saveur, fond en dégradé bleu clair, sections avantages révélées au scroll, et FAQ en accordéon. Animations GSAP, ScrollTrigger, SplitText et Lenis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Geist+Mono:wght@400&family=Libre+Franklin:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : nuit, premium, technique — un HUD de jeu vidéo autour d'un produit lumineux
+   IDEA   : une vitrine bleu ciel où chaque pot de glace teinte l'ambiance de sa saveur
+   PICTURE: carrousel de pots de glace en 3D (Three.js) + halo conique flouté en bas d'écran
+   COLOUR+TYPE: noir pur, blancs en opacité, 2 couleurs "taste" par saveur ; Franklin Black Italic (titres) / Geist Light (texte) / Geist Mono (HUD)
+   LAYOUT : sections plein écran, HUD fixe aux coins, nav centrée, contenu en bas d'écran */
+:root{
+  /* ===== Primitives (relevées sur le site) ===== */
+  --white:#fff;--black:#000;
+  --n-lightest:#eee;--n-lighter:#ccc;--n-light:#aaa;--n:#666;--n-dark:#444;--n-darker:#222;
+  --w0:#fff0;--w5:#ffffff0d;--w10:#ffffff1a;--w15:#ffffff26;--w20:#fff3;--w30:#ffffff4d;--w40:#fff6;--w50:#ffffff80;--w60:#fff9;--w80:#fffc;
+  /* ===== Sémantique (color-scheme-1) ===== */
+  --bg:var(--black);--text:var(--white);--border:var(--w20);
+  /* ===== Typo ===== */
+  --f-head:"Libre Franklin","Franklin Gothic Atf",Arial,sans-serif; /* original : Franklin Gothic ATF Black Italic (payante) */
+  --f-body:"Geist",Arial,sans-serif;--f-mono:"Geist Mono",ui-monospace,monospace;
+  /* ===== Espacements fluides ===== */
+  --p-t:.25rem;--p-xxs:.5rem;--p-xs:clamp(.75rem,.65vw,1rem);--p-s:clamp(1.25rem,1.1vw,1.5rem);--p-m:clamp(1.5rem,1.4vw,2rem);
+  --p-l:clamp(2rem,2vw,3rem);--p-xl:clamp(2.5rem,2.8vw,4rem);--p-xxl:clamp(3rem,3.5vw,5rem);--p-h:clamp(3.5rem,4vw,6rem);
+  --p-xh:clamp(4rem,4.8vw,7rem);--p-xxh:clamp(5rem,6.5vw,10rem);--page:4%;--nav-h:8rem;
+  /* ===== UI ===== */
+  --r-xs:.25rem;--r-s:.5rem;--r-m:1rem;--r-l:2rem;--blur:2rem;
+  /* ===== Easings GSAP utilisés ===== */
+  --ease-out:cubic-bezier(.215,.61,.355,1);   /* power3.out */
+  --ease-inout:cubic-bezier(.645,.045,.355,1);/* power3.inOut */
+}
+@font-face{font-family:"Alumni Collegiate";src:url(fonts/alumni-collegiate.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Cooper Black";src:url(fonts/cooper-black.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Joyca Playbill";src:url(fonts/playbill.ttf?v=3) format("truetype");font-display:swap}
+@font-face{font-family:"Playball";src:url(fonts/playball.ttf) format("truetype");font-display:swap}
+@property --taste-1{syntax:"<color>";inherits:true;initial-value:#959492}
+@property --taste-2{syntax:"<color>";inherits:true;initial-value:#eeeeee}
+@property --bg-a{syntax:"<color>";inherits:true;initial-value:#f3ead6}
+@property --bg-b{syntax:"<color>";inherits:true;initial-value:#e2cfa6}
+@property --loader-reveal{syntax:"<length>";inherits:true;initial-value:100vh}
+:root{transition:--taste-1 .6s ease-in-out,--taste-2 .6s ease-in-out}
+*{box-sizing:border-box;min-width:0}
+html{background:#000;color-scheme:dark}
+body{margin:0;background:transparent;color:var(--text);font:300 14px/1.5 var(--f-body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{height:100vh;background:radial-gradient(110% 70% at 50% 0%,#ffffffb3 0%,#ffffff40 35%,transparent 65%),linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 100%);transform:translateY(var(--loader-reveal,100vh))}
+body::after{background:radial-gradient(120% 90% at 30% 0%,#ffffff33,transparent 60%),linear-gradient(180deg,var(--taste-2) 0%,color-mix(in srgb,var(--taste-2) 55%,var(--taste-1)) 60%,var(--taste-1) 100%);opacity:0;transition:opacity .9s ease}
+body.is-profile-active::after{opacity:1}
+:root{--ink:var(--taste-1)} body.is-profile-active{--ink:#fff}
+.desc,.benefits_inner{filter:drop-shadow(0 1px 1px #0003) drop-shadow(0 4px 22px #0005)}
+h1,h2,h3{font-family:var(--f-head);font-weight:900;font-style:italic;text-transform:uppercase;margin:0;line-height:1.05;letter-spacing:-.01em}
+p{margin:0}a{color:inherit}
+.line{padding-bottom:.06em} /* évite de couper les jambages dans le masque SplitText */
+.mono{font-family:var(--f-mono);font-size:.75rem;text-transform:uppercase}
+.u-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<style>
+.loader{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center}
+.loader_logo{width:clamp(160px,22vw,260px);animation:breathe 1.6s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.35}to{opacity:1}}
+.loader_percent{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);letter-spacing:1em;font-size:.875rem;color:var(--w60)}
+</style>
+<div class="loader" aria-hidden="true">
+  <img class="loader_logo" src="logo.png" alt="">
+  <div class="loader_percent">0%</div>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<style>
+.navbar{position:fixed;inset:0 0 auto;z-index:20;padding:1.5rem var(--page) 0;color:var(--ink);transition:color .6s}
+.navbar_inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.navbar_left,.navbar_right{display:flex;align-items:center;gap:var(--p-xl)}
+.navbar_right{justify-content:flex-end}
+.navbar_sound{display:flex;align-items:center;gap:.5rem;background:none;border:0;color:inherit;font:300 .875rem var(--f-body);cursor:pointer;padding:.5rem 0}
+.navbar_sound svg{width:14px;height:8px}
+.logo{display:block;line-height:0}.logo i{display:block;height:clamp(30px,3.2vw,44px);aspect-ratio:344/189;background:currentColor;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+.locale{display:flex;gap:.25rem;font-size:.875rem}
+.locale button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;opacity:.4;padding:.5rem .35rem;min-height:44px;transition:opacity .3s}
+.locale button[aria-pressed=true]{opacity:1}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid #fff;outline-offset:3px}.locale button:hover{opacity:1}
+.button{position:relative;display:inline-flex;align-items:center;gap:.75rem;border:0;border-radius:var(--r-s);background:#fff;color:#000;box-shadow:0 0 20px 0 var(--w60);
+  font:400 .875rem/1 var(--f-body);text-transform:uppercase;text-decoration:none;padding:1.25rem 1.5rem;cursor:pointer;transition:background-color .4s}
+.button.is-small{padding:.9rem 1.25rem;font-size:.8rem}
+@media (max-width:767px){.locale,.navbar_left .mono-hide{display:none}.navbar_right{gap:1rem}.navbar_right .button{display:none}.logo i{height:28px}}
+</style>
+<header class="navbar">
+  <div class="navbar_inner">
+    <div class="navbar_left">
+      <button class="navbar_sound" aria-label="Son"><span>ON</span>
+        <svg viewBox="0 0 14 8" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="4" y="3" width="2" height="2"/><rect x="8" y="3" width="2" height="2"/><rect x="12" y="3" width="2" height="2"/></svg>
+      </button>
+    </div>
+    <a class="logo" href="#top" aria-label="Joyca"><i></i></a>
+    <div class="navbar_right">
+      <div class="locale" role="group" aria-label="Langue"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+      <a class="button is-small js-roll" href="#faq">Contact</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HUD (fixe) ============ -->
+<style>
+.hud{position:fixed;inset:0;z-index:5;pointer-events:none;padding:var(--nav-h) var(--page) var(--p-l);font-family:var(--f-mono);font-size:.7rem;color:var(--ink);transition:color .6s}
+.hud .corner{border-color:currentColor;opacity:.45}
+.hud_frame{position:relative;height:100%;display:flex;justify-content:space-between}
+.corner{position:absolute;width:8px;height:8px;border:1px solid var(--w40)}
+.corner.tl{top:-1rem;left:-1rem;border-width:1px 0 0 1px}.corner.tr{top:-1rem;right:-1rem;border-width:1px 1px 0 0}
+.corner.bl{bottom:-1rem;left:-1rem;border-width:0 0 1px 1px}.corner.br{bottom:-1rem;right:-1rem;border-width:0 1px 1px 0}
+.hud_left,.hud_right{display:flex;flex-direction:column;justify-content:center;gap:var(--p-l)}
+.hud_right{align-items:flex-end;margin-left:auto}
+.progress{position:fixed;top:.9rem;left:var(--page);right:var(--page);height:1px;background:var(--w10);z-index:21;pointer-events:none}
+.scroll_indicator{position:relative;height:100%;width:calc(var(--p,0)*100%)}
+.scroll_indicator i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.si-core{height:1px;background:linear-gradient(to right,#ffffff0d,#ffffff59 55%,#fff)}
+.si-mid{height:3px;filter:blur(2px);background:linear-gradient(to right,transparent,#ffffff40 60%,#fffffff2)}
+.si-halo{height:12px;filter:blur(7px);background:linear-gradient(to right,transparent,#ffffff1a 65%,#ffffff80)}
+.si-hot{left:auto!important;right:0;width:28px;height:6px;filter:blur(2px);transform:translate(40%,-50%)!important;background:radial-gradient(#fff,#ffffff80 35%,transparent 70%)}
+.bnav{display:flex;flex-direction:column;gap:.75rem;opacity:0;visibility:hidden;pointer-events:auto}
+.bnav a{width:3rem;aspect-ratio:1;border-radius:50vw;display:grid;place-items:center;border:1.5px solid var(--border);background:var(--w5);backdrop-filter:blur(.5rem);color:var(--w50);
+  transition:color .4s,border-color .2s,box-shadow .4s}
+.bnav a.is-active{border-color:var(--taste-2);color:var(--text);box-shadow:inset 0 2px 4px 0 var(--w30),inset -3px 3px 15px 0 var(--taste-2)}
+.bnav svg{width:18px;height:18px}
+@media (max-width:767px){.hud_left{display:none}.bnav a{width:2.5rem}}
+</style>
+<div class="progress"><div class="scroll_indicator"><i class="si-halo"></i><i class="si-mid"></i><i class="si-core"></i><i class="si-hot"></i></div></div>
+<div class="hud" aria-hidden="true">
+  <div class="hud_frame">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    
+    <div class="hud_right">
+      <div class="bnav">
+        <a href="#b1" aria-label="Couleurs" data-i18n-aria="nb1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></a>
+        <a href="#b2" aria-label="Arômes" data-i18n-aria="nb2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/></svg></a>
+        <a href="#b3" aria-label="Lait et crème" data-i18n-aria="nb3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3h6v3l2 3v12H7V9l2-3z"/><path d="M7 13h10"/></svg></a>
+        <a href="#b4" aria-label="Sucre" data-i18n-aria="nb4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ============ GAMME / CARROUSEL ============ -->
+<style>
+.section{position:relative;min-height:100svh}
+.gamme{overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 var(--page) var(--p-l)}
+.stage{position:absolute;inset:0;z-index:2;perspective:1200px;cursor:grab;touch-action:pan-y}
+.stage:active{cursor:grabbing}
+.arrows{position:absolute;left:50%;top:44%;width:min(1180px,calc(100vw - 2*var(--page) - 3rem));transform:translate(-50%,-50%);display:flex;justify-content:space-between;pointer-events:none;z-index:3}
+.arrow{pointer-events:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);
+  border:1.5px solid var(--w40);background:var(--w15);backdrop-filter:blur(.5rem);-webkit-backdrop-filter:blur(.5rem);box-shadow:0 6px 24px #0002;transition:background-color .3s,border-color .3s}
+.arrow{background:#ffffff73;border-color:#ffffffb3}.arrow:hover{background:#ffffffb3;border-color:#fff}
+.arrow svg{width:22px;height:22px}
+@media (max-width:600px){.arrows{top:auto;bottom:calc(var(--p-l) + 7.5rem);width:calc(100% - 2*var(--page));transform:translateX(-50%)}.arrow{width:46px;height:46px}}
+.wipe{position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:circle(0% at 50% 44%);visibility:hidden}
+.clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;border-radius:50%;filter:blur(16px);opacity:.92;animation:drift 22s ease-in-out infinite alternate}
+.cloud.c1{left:-8%;top:2%;width:34vw;height:44vh;background:radial-gradient(closest-side,#fff 55%,#fff0),radial-gradient(circle at 70% 40%,#fff 30%,#fff0 31%)}
+.cloud.c2{left:-10%;right:-10%;bottom:-14vh;height:40vh;border-radius:45%;
+  background:radial-gradient(18vw 14vh at 12% 45%,#fff 60%,#fff0),radial-gradient(16vw 15vh at 30% 35%,#fff 60%,#fff0),radial-gradient(20vw 16vh at 52% 42%,#fff 60%,#fff0),radial-gradient(17vw 14vh at 72% 38%,#fff 60%,#fff0),radial-gradient(19vw 15vh at 90% 46%,#fff 60%,#fff0),linear-gradient(#fff0 45%,#fff 60%);animation-duration:28s}
+.cloud.c3{right:-6%;top:58%;width:26vw;height:22vh;opacity:.7;background:radial-gradient(closest-side,#fff 55%,#fff0);animation-duration:18s}
+@keyframes drift{to{transform:translateX(3vw)}}
+.bgfx{position:absolute;inset:0;pointer-events:none;filter:blur(6px);opacity:.95}
+.bgfx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.marquees{position:absolute;left:0;right:0;top:44%;height:clamp(7rem,17vw,15rem);margin-top:calc(clamp(7rem,17vw,15rem) / -2);pointer-events:none;overflow:hidden}
+.mq{position:absolute;inset:0;display:flex;align-items:center;visibility:hidden}
+.mq .track{flex:none;display:flex;white-space:nowrap;animation:mq 34s linear infinite;will-change:transform}
+.mq span{flex:none;padding-right:.4em;line-height:1.15}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq-0{font:400 clamp(4.6rem,11vw,10rem) "Alumni Collegiate",sans-serif;text-transform:uppercase;color:#d6a636}
+.mq-1{font:400 clamp(3.4rem,8.4vw,7.8rem) "Cooper Black",serif;text-transform:uppercase;color:#2f7a74}
+.mq-2{font:400 clamp(4.4rem,11vw,10rem) "Joyca Playbill","Playbill",serif;text-transform:uppercase;color:#4f8530}
+.mq-3{font:400 clamp(3.6rem,9vw,8.4rem) "Playball",cursive;color:#c3303a}
+@media (prefers-reduced-motion:reduce){.mq .track,.cloud{animation:none}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.carousel_nav{position:relative;z-index:2;width:100%;max-width:min(560px,90vw);text-align:center;transition:max-width .5s}
+.titles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.titles h2{position:absolute;inset:auto 0 0;font-size:clamp(1.75rem,3vw,2.6rem);text-wrap:balance}
+.pagination{margin-top:var(--p-s);cursor:grab;touch-action:none}
+.pagination{max-width:280px;margin-inline:auto;padding:10px 0}
+.pbar{position:relative;height:6px;border-radius:0 0 4px 4px;background:#fff;box-shadow:0 4px 14px #0002}
+.pseg{position:absolute;top:0;left:0;height:100%;width:25%;border-radius:0 0 4px 4px;background:var(--taste-2)}
+.discover{margin-top:var(--p-s);font-size:.8rem;text-transform:uppercase;color:var(--ink);opacity:.75;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.icon-scroll svg{width:10px;height:22px;overflow:visible}
+</style>
+<section class="section gamme" id="gamme">
+  <h1 class="u-sr">Joyca</h1>
+  <div class="arrows">
+    <button class="arrow is-prev" type="button" aria-label="Saveur précédente" data-i18n-aria="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="arrow is-next" type="button" aria-label="Saveur suivante" data-i18n-aria="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="wipe"></div>
+  <div class="clouds" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c3"></i><i class="cloud c2"></i></div>
+  <div class="bgfx" aria-hidden="true"></div>
+  <div class="marquees" aria-hidden="true"></div>
+  <div class="stage" aria-label="Carrousel des saveurs, glisser pour changer" data-i18n-aria="stage"></div>
+  <div class="carousel_nav">
+    <div class="titles"></div>
+    <div class="pagination" role="slider" aria-label="Choisir une saveur" data-i18n-aria="pick" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" tabindex="0">
+      <div class="pbar"><div class="pseg"></div></div>
+    </div>
+    <div class="discover"><span class="icon-scroll"><svg viewBox="0 0 10 22" fill="currentColor"><g><rect x="4" y="0" width="2" height="2"/></g><g><rect x="4" y="8" width="2" height="2"/></g><g><path d="M1 16h2v2H1zM4 19h2v2H4zM7 16h2v2H7z"/></g></svg></span><span data-i18n="discover">Scroller pour découvrir</span></div>
+  </div>
+</section>
+
+<!-- ============ PROFIL SAVEUR ============ -->
+<style>
+.profile{display:flex;align-items:center;padding:var(--nav-h) calc(var(--page) + 4rem)}
+.profile_inner{width:min(30rem,100%);flex:none;position:relative;min-height:18rem}
+.desc{position:absolute;inset:0 0 auto}
+.desc .kicker{font-size:.85rem;font-weight:400;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin-bottom:var(--p-s)}
+.desc h2{font-size:clamp(2.25rem,4.4vw,3.5rem);margin-bottom:var(--p-m)}
+.desc p{font-size:1.15rem;line-height:1.5;max-width:26rem}
+@media (max-width:767px){.profile{padding-inline:var(--page);align-items:flex-start;padding-top:calc(var(--nav-h) + 1rem)}}
+</style>
+<section class="section profile" id="profil"><div class="profile_inner"></div></section>
+
+<!-- ============ AVANTAGES ×4 ============ -->
+<style>
+.benefits{display:flex;align-items:center;padding:var(--nav-h) calc(var(--page) + 4rem)}
+.benefits_inner{width:min(34rem,100%);flex:none}
+.benefits h2{font-size:clamp(2.75rem,6vw,5rem);margin-bottom:var(--p-m)}
+.benefits p{font-size:1.1rem;max-width:28rem;color:var(--w80)}
+@media (max-width:767px){.benefits{padding-inline:var(--page) 4.5rem}}
+</style>
+<div id="avantages"></div>
+<section class="section benefits" id="b1"><div class="benefits_inner">
+  <h2 data-anim="lines" data-i18n="b1t">Couleurs naturelles</h2>
+  <p data-anim="lines" data-i18n="b1p">Nos teintes viennent des fruits et des plantes, rien d'autre. Texte d'exemple à remplacer.</p>
+</div></section>
+<section class="section benefits" id="b2"><div class="benefits_inner">
+  <h2 data-anim="lines" data-i18n="b2t">Des vrais fruits</h2>
+  <p data-anim="lines" data-i18n="b2p">Des fruits mûrs et des ingrédients que l'on reconnaît. Texte d'exemple à remplacer.</p>
+</div></section>
+<section class="section benefits" id="b3"><div class="benefits_inner">
+  <h2 data-anim="lines" data-i18n="b3t">Lait et crème</h2>
+  <p data-anim="lines" data-i18n="b3p">Une base lactée pour une texture onctueuse, cuillère après cuillère. Texte d'exemple à remplacer.</p>
+</div></section>
+<section class="section benefits" id="b4"><div class="benefits_inner">
+  <h2 data-anim="lines" data-i18n="b4t">Juste sucrée</h2>
+  <p data-anim="lines" data-i18n="b4p">Un dosage mesuré pour laisser le goût du fruit passer devant. Texte d'exemple à remplacer.</p>
+</div></section>
+
+<!-- ============ FAQ ============ -->
+<style>
+.faq{min-height:70svh;padding:var(--nav-h) var(--p-xxh) calc(var(--p-xxh) + 4rem)}
+.faq h2{font-size:clamp(2.25rem,5vw,4rem);margin-bottom:var(--p-xl)}
+.faq_list{max-width:60rem;list-style:none;margin:0;padding:0}
+.faq_item{border-top:1px solid var(--border);transition:color .2s}
+.faq_item:last-child{border-bottom:1px solid var(--border)}
+.faq_q{width:100%;display:flex;justify-content:space-between;gap:1.5rem;align-items:center;padding:1.25rem 0;background:none;border:0;color:inherit;font:300 1rem/1.5 var(--f-body);text-align:left;cursor:pointer;min-height:44px}
+.faq_q i{flex:none;width:12px;height:12px;position:relative}
+.faq_q i::before,.faq_q i::after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:currentColor;transition:transform .4s var(--ease-inout)}
+.faq_q i::after{transform:rotate(90deg)}
+.faq_item.is-open .faq_q i::after{transform:rotate(0)}
+.faq_a{height:0;overflow:hidden}
+.faq_a p{padding:0 3rem 1.5rem 0;color:var(--w60);max-width:44rem}
+@media (min-width:992px){.faq_list:hover .faq_item{color:var(--w30)}.faq_item:hover{color:var(--text)!important}}
+@media (max-width:767px){.faq{padding-inline:var(--page)}}
+</style>
+<section class="section faq" id="faq">
+  <h2 data-anim="lines" data-i18n-html="faqT">Foire aux<br>questions</h2>
+  <ul class="faq_list"></ul>
+</section>
+
+</main>
+
+
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+{
+if("scrollRestoration" in history) history.scrollRestoration="manual"; scrollTo(0,0);
+/* ================= DONNÉES ================= */
+const FLAVORS = [ // pot = c2 (couleurs de tes barres) · glace = ice / streak
+  {name:"BB Cute",      bgA:"#f5ecd9", bgB:"#e4d0a4", c1:"#8a6312", c2:"#D9AB3B", ice:"#f6ead2", streak:"#d9461c",
+   fr:{combo:"Romarin + Citron + Sauce barbecue", line:"Sucrée, salée, fumée.", text:"Une glace crémeuse au romarin et au citron, nappée de sauce barbecue."},
+   en:{combo:"Rosemary + Lemon + Barbecue sauce", line:"Sweet, salty, smoky.", text:"A creamy rosemary and lemon ice cream, drizzled with barbecue sauce."}},
+  {name:"Mango Barjo",  bgA:"#e9f6f5", bgB:"#b5dbdb", c1:"#123f3e", c2:"#347776", ice:"#f7b417", streak:"#e8920e",
+   fr:{combo:"Mangue + Curry", line:"Exotique et épicée.", text:"Une glace à la mangue bien mûre, relevée d'une pointe de curry."},
+   en:{combo:"Mango + Curry", line:"Exotic and spicy.", text:"A ripe mango ice cream with a hint of curry."}},
+  {name:"Sweet Green",  bgA:"#edf7e3", bgB:"#c3e0aa", c1:"#2f4d17", c2:"#6D9D46", ice:"#f4efd2", streak:"#b9ca86",
+   fr:{combo:"Vanille + Cornichon", line:"La douceur verte.", text:"Une vanille crémeuse qui rencontre le croquant acidulé du cornichon."},
+   en:{combo:"Vanilla + Pickle", line:"Green sweetness.", text:"A creamy vanilla that meets the tangy crunch of pickles."}},
+  {name:"Tomata Rossa", bgA:"#fcecee", bgB:"#efc0c4", c1:"#5e0f12", c2:"#BA2C2F", ice:"#f2937c", streak:"#e0584a",
+   fr:{combo:"Tomate + Fraise + Saveur basilic", line:"Fruitée et herbacée.", text:"La tomate rouge et la fraise réunies, avec une saveur de basilic."},
+   en:{combo:"Tomato + Strawberry + Basil flavour", line:"Fruity and herby.", text:"Red tomato and strawberry together, with a basil flavour."}}
+];
+let LANG="fr"; try{ if(localStorage.getItem("joyca-lang")==="en") LANG="en"; }catch(e){}
+FLAVORS.forEach(f=>Object.assign(f,f[LANG]));
+const FAQ = {
+ fr:[["Qu'est-ce qui rend vos glaces différentes ?","Réponse d'exemple : présentez ici votre différence produit en deux ou trois phrases."],
+  ["Vos glaces contiennent-elles des allergènes ?","Réponse d'exemple : listez les allergènes par saveur (lait, fruits à coque…)."],
+  ["Quelle est la teneur en sucres et en calories ?","Réponse d'exemple : indiquez les valeurs pour 100 g."],
+  ["Où trouver vos glaces ?","Réponse d'exemple : points de vente, magasins partenaires ou livraison."],
+  ["Comment les conserver ?","Réponse d'exemple : au congélateur, et ne pas recongeler une glace décongelée."]],
+ en:[["What makes your ice creams different?","Sample answer: describe what sets your product apart in two or three sentences."],
+  ["Do your ice creams contain allergens?","Sample answer: list the allergens for each flavour (milk, nuts…)."],
+  ["How much sugar and how many calories?","Sample answer: give the values per 100 g."],
+  ["Where can I buy your ice creams?","Sample answer: shops, partner stores or delivery."],
+  ["How should I store them?","Sample answer: keep them in the freezer and never refreeze once thawed."]]};
+const I18N = {
+ fr:{title:"Joyca — Glaces",discover:"Scroller pour découvrir",stage:"Carrousel des saveurs, glisser pour changer",pick:"Choisir une saveur",prev:"Saveur précédente",next:"Saveur suivante",
+  b1s:"Colorants artificiels",b1t:"Couleurs naturelles",b1p:"Nos teintes viennent des fruits et des plantes, rien d'autre. Texte d'exemple à remplacer.",
+  b2s:"Arômes artificiels",b2t:"Des vrais fruits",b2p:"Des fruits mûrs et des ingrédients que l'on reconnaît. Texte d'exemple à remplacer.",
+  b3s:"Graisses végétales",b3t:"Lait et crème",b3p:"Une base lactée pour une texture onctueuse, cuillère après cuillère. Texte d'exemple à remplacer.",
+  b4s:"Sucre en excès",b4t:"Juste sucrée",b4p:"Un dosage mesuré pour laisser le goût du fruit passer devant. Texte d'exemple à remplacer.",
+  faqT:"Foire aux<br>questions",
+  nb1:"Couleurs",nb2:"Arômes",nb3:"Lait et crème",nb4:"Sucre",lang:"Langue"},
+ en:{title:"Joyca — Ice cream",discover:"Scroll to discover",stage:"Flavour carousel, drag to change",pick:"Choose a flavour",prev:"Previous flavour",next:"Next flavour",
+  b1s:"Artificial colourings",b1t:"Natural colours",b1p:"Our colours come from fruit and plants, nothing else. Sample text to replace.",
+  b2s:"Artificial flavourings",b2t:"Real fruit",b2p:"Ripe fruit and ingredients you can recognise. Sample text to replace.",
+  b3s:"Vegetable fats",b3t:"Milk and cream",b3p:"A dairy base for a smooth texture, spoonful after spoonful. Sample text to replace.",
+  b4s:"Too much sugar",b4t:"Just sweet enough",b4p:"A measured amount of sugar, so the fruit comes first. Sample text to replace.",
+  faqT:"Frequently asked<br>questions",
+  nb1:"Colours",nb2:"Flavourings",nb3:"Milk and cream",nb4:"Sugar",lang:"Language"}};
+
+/* ================= RENDU ================= */
+const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$(".titles").innerHTML = FLAVORS.map(f=>`<h2 data-anim="chars">${esc(f.name)}</h2>`).join("");
+$(".profile_inner").innerHTML = FLAVORS.map((f,i)=>`<div class="desc"><p class="kicker" data-anim="chars">${esc(f.combo)}</p><h2 data-anim="chars">${esc(f.name)}</h2><p data-anim="lines">${esc(f.line)} ${esc(f.text)}</p></div>`).join("");
+$(".faq_list").innerHTML = FAQ[LANG].map(([q,a],i)=>`<li class="faq_item"><button class="faq_q" aria-expanded="false" aria-controls="fa${i}">${esc(q)}<i></i></button><div class="faq_a" id="fa${i}"><p>${esc(a)}</p></div></li>`).join("");
+
+const root=document.documentElement;
+const applyTexts=l=>{
+  const d=I18N[l]; root.lang=l; document.title=d.title;
+  $$("[data-i18n]").forEach(el=>el.textContent=d[el.dataset.i18n]);
+  $$("[data-i18n-html]").forEach(el=>el.innerHTML=d[el.dataset.i18nHtml]); // textes fixes écrits ici, pas de contenu externe
+  $$("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",d[el.dataset.i18nAria]));
+  $(".locale").setAttribute("aria-label",d.lang);
+  FLAVORS.forEach(f=>Object.assign(f,f[l]));
+  $$(".desc").forEach((el,i)=>{$(".kicker",el).textContent=FLAVORS[i].combo;$("p:last-child",el).textContent=FLAVORS[i].line+" "+FLAVORS[i].text});
+  $$(".faq_item").forEach((it,i)=>{$(".faq_q",it).firstChild.textContent=FAQ[l][i][0];$(".faq_a p",it).textContent=FAQ[l][i][1]});
+  $$(".locale button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
+};
+applyTexts(LANG);
+let switchLang=l=>{LANG=l;applyTexts(l)}; // version simple, remplacée plus bas quand les animations sont chargées
+$$(".locale button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("joyca-lang",b.dataset.lang)}catch(e){}switchLang(b.dataset.lang)}));
+const setTaste=i=>{root.style.setProperty("--taste-1",FLAVORS[i].c1);root.style.setProperty("--taste-2",FLAVORS[i].c2)};
+const setBg=i=>{root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
+$(".marquees").innerHTML=FLAVORS.map((f,i)=>{const w=`<span>${esc(f.name)}</span>`.repeat(4);return `<div class="mq mq-${i}"><div class="track">${w}${w}</div></div>`}).join("");
+$(".mq").style.visibility="visible"; setBg(0);
+setTaste(0);
+
+/* Formulaire et FAQ fonctionnent même sans GSAP */
+
+if(!window.gsap){ $(".loader").remove(); $$(".faq_q").forEach(b=>b.onclick=()=>{const a=b.nextElementSibling;a.style.height=a.style.height?"":"auto"}); }
+else {
+gsap.registerPlugin(ScrollTrigger); if(window.SplitText) gsap.registerPlugin(SplitText);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const desktop = matchMedia("(min-width: 992px)");
+
+/* ---------- Son (bip synthétisé, remplaçable par vos mp3) ---------- */
+let actx=null, muted=false;
+const blip=(f=880)=>{ if(muted||!actx) return; const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(.05,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.12);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.13)};
+const unlock=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}};
+addEventListener("pointerdown",unlock,{once:true});addEventListener("keydown",unlock,{once:true});
+
+/* ---------- Lenis + ScrollTrigger ---------- */
+let lenis=null;
+if(window.Lenis && !reduce){
+  lenis=new Lenis({autoRaf:false,syncTouch:false});
+  lenis.on("scroll",ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+}
+const scrollTo=(target)=>{ const el=typeof target==="string"?$(target):target; if(!el) return;
+  lenis?lenis.scrollTo(el,{duration:1.5,easing:t=>1-Math.pow(1-t,3)}):el.scrollIntoView({behavior:reduce?"auto":"smooth"}) };
+$$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const id=a.getAttribute("href");if(id.length>1&&$(id)){e.preventDefault();scrollTo(id)}}));
+
+/* ---------- Helpers SplitText (repris du site) ---------- */
+const masks=[];
+const mask=(el,type,{stagger,duration=type==="chars"?.6:.7,ease="power3.out"}={})=>{
+  if(!window.SplitText) return {in(){},out(){},reset(){},unsplit(){},resplit(){}};
+  stagger=stagger??(type==="chars"?.01:.08);
+  let split=null,t=null,shown=false;
+  // découpe paresseuse : on mesure les lignes quand l'élément est réellement à l'écran
+  const make=()=>{split=new SplitText(el,{type:type==="chars"?"lines,chars":"lines",mask:"lines",linesClass:"line"});
+    t=type==="chars"?split.chars:split.lines; gsap.set(t,{yPercent:shown?0:110}); el.style.visibility=""};
+  el.style.visibility="hidden";
+  const m={in:({delay=0}={})=>{if(!split)make();shown=true;return gsap.to(t,{yPercent:0,duration,ease,stagger,delay,overwrite:true})},
+           out:({delay=0}={})=>{shown=false;if(!split){el.style.visibility="hidden";return}return gsap.to(t,{yPercent:-110,duration,ease,stagger,delay,overwrite:true})},
+           reset:()=>{if(!split)return;gsap.killTweensOf(t);split.revert();split=null;if(shown)make();else el.style.visibility="hidden"},
+           unsplit:()=>{if(!split)return;gsap.killTweensOf(t);split.revert();split=null;if(!shown)el.style.visibility="hidden"},
+           resplit:()=>{if(shown&&!split)make()}};
+  masks.push(m); return m;
+};
+switchLang=l=>{LANG=l;masks.forEach(m=>m.unsplit());applyTexts(l);masks.forEach(m=>m.resplit());window.__relabel?.();blip(700)};
+let rw=innerWidth,rt;addEventListener("resize",()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>masks.forEach(m=>m.reset()),200)});
+const group=(parent)=>{const a=$$("[data-anim]",parent).map(el=>mask(el,el.dataset.anim));
+  return {in:o=>a.forEach(x=>x.in(o)),out:o=>a.forEach(x=>x.out(o))}};
+
+/* ---------- Bouton : roulement de lettres ---------- */
+$$(".js-roll").forEach(btn=>{
+  const txt=btn.textContent.trim(), ch=[...txt].map(c=>`<span style="display:inline-block">${c===" "?"&nbsp;":esc(c)}</span>`).join("");
+  btn.innerHTML=`<span style="overflow:hidden;display:inline-flex;position:relative"><span class="lt">${ch}</span><span class="lb" style="position:absolute;inset:0" aria-hidden="true">${ch}</span></span>`;
+  btn.setAttribute("aria-label",txt);
+  const top=$$(".lt span",btn), bot=$$(".lb span",btn), st=Math.min(.025,.25/top.length);
+  gsap.set(bot,{y:"110%"});
+  btn.addEventListener("mouseenter",()=>{if(!desktop.matches)return;gsap.timeline().to(top,{y:"-110%",stagger:st,duration:.4,ease:"power3.inOut",overwrite:true},0).to(bot,{y:"0%",stagger:st,duration:.4,ease:"power3.inOut",overwrite:true},0)});
+  btn.addEventListener("mouseleave",()=>{gsap.timeline().to(bot,{y:"110%",stagger:st,duration:.4,ease:"power3.inOut",overwrite:true},0).to(top,{y:"0%",stagger:st,duration:.4,ease:"power3.inOut",overwrite:true},0)});
+});
+
+/* ---------- Pulse au survol (flèches) ---------- */
+const pulse=(trigger,shapes,each)=>{let tl;gsap.set(shapes,{transformOrigin:"50% 50%"});
+  trigger.addEventListener("mouseenter",()=>{if(!desktop.matches)return;tl?.kill();tl=gsap.timeline({repeat:-1}).to(shapes,{scale:.5,duration:.4,ease:"power2.inOut",stagger:each}).to(shapes,{scale:1,duration:.4,ease:"power2.inOut",stagger:each})});
+  trigger.addEventListener("mouseleave",()=>{tl?.kill();gsap.to(shapes,{scale:1,duration:.3,ease:"power2.out",overwrite:true})})};
+
+/* ---------- Barres son ---------- */
+const bars=$$(".navbar_sound rect");let playing=true;
+const bar=b=>{if(!playing)return;const h=gsap.utils.random(2,8,.1);gsap.to(b,{attr:{height:h,y:(8-h)/2},duration:gsap.utils.random(.2,.5),ease:"power1.inOut",onComplete:()=>bar(b)})};
+bars.forEach(bar);
+$(".navbar_sound").addEventListener("click",e=>{muted=!muted;playing=!muted;e.currentTarget.firstElementChild.textContent=muted?"OFF":"ON";
+  if(muted){gsap.killTweensOf(bars);gsap.to(bars,{attr:{height:2,y:3},duration:.3,ease:"power2.out"})}else bars.forEach(bar)});
+
+/* ---------- Icône scroll (3 chevrons en boucle) ---------- */
+{const [a,b,c]=$$(".icon-scroll g");gsap.set([a,b,c],{opacity:0,scale:0,transformOrigin:"50% 50%"});gsap.set(a,{y:10});gsap.set(c,{y:-10});
+ gsap.timeline({repeat:-1,repeatDelay:.3}).to(a,{opacity:1,scale:1,y:0,duration:.6,ease:"power2.out"}).to(b,{opacity:1,scale:1,duration:.6,ease:"power2.out"},"-=.4")
+  .to(c,{opacity:1,scale:1,y:0,duration:.6,ease:"power2.out"},"-=.4").to([a,b,c],{opacity:0,duration:.4,ease:"power2.in",stagger:.25},"+=.3");}
+
+/* ---------- Carrousel (remplace la scène WebGL) ---------- */
+const N=FLAVORS.length, stage=$(".stage");
+const car={pos:0,target:0,index:0,last:0,drag:false,startX:0,startT:0};
+const wrap=(v,min,max)=>{const s=max-min;return(((v-min)%s)+s)%s+min};
+const pointer={x:0,y:0,sx:0,sy:0};
+addEventListener("mousemove",e=>{pointer.x=e.clientX/innerWidth-.5;pointer.y=e.clientY/innerHeight-.5});
+const changed=[];
+window.__car=car; window.__pointer=pointer; window.__flavors=FLAVORS;
+const goTo=i=>car.target=i, next=()=>goTo(Math.round(car.target)+1), prev=()=>goTo(Math.round(car.target)-1);
+$(".arrow.is-next").addEventListener("click",next); $(".arrow.is-prev").addEventListener("click",prev);
+$$(".arrow").forEach(a=>{const ic=$("svg",a);a.addEventListener("mouseenter",()=>{if(desktop.matches)gsap.to(ic,{x:a.classList.contains("is-next")?3:-3,duration:.3,ease:"power2.out"})});a.addEventListener("mouseleave",()=>gsap.to(ic,{x:0,duration:.3,ease:"power2.out"}))});
+stage.addEventListener("pointerdown",e=>{car.drag=true;car.startX=e.clientX;car.startT=car.target;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(car.drag)car.target=car.startT-(e.clientX-car.startX)/(innerWidth*.22)});
+const release=()=>{if(!car.drag)return;car.drag=false;car.target=Math.round(car.target)};
+stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);
+document.addEventListener("keydown",e=>{if(scrollY<innerHeight*.5){if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()}});
+gsap.ticker.add((t,dt)=>{
+  const k=Math.min(1,dt/1000*8);
+  car.pos+= (car.target-car.pos)*k; pointer.sx+=(pointer.x-pointer.sx)*k; pointer.sy+=(pointer.y-pointer.sy)*k;
+  const idx=wrap(Math.round(car.pos),0,N);
+  if(idx!==car.index){const prevI=car.index;car.index=idx;changed.forEach(f=>f(idx,prevI))}
+});
+
+/* textes saveur + couleurs + dégradé conique + pagination */
+const titles=$$(".titles h2").map(el=>mask(el,"chars"));
+const descs=$$(".desc").map(el=>group(el));
+gsap.set($$(".titles h2"),{autoAlpha:0});gsap.set($$(".titles h2")[0],{autoAlpha:1});
+gsap.set($$(".desc"),{autoAlpha:0});gsap.set($$(".desc")[0],{autoAlpha:1});
+let profileOn=false, gradRot=0;
+const mqs=$$(".mq"), wipe=$(".wipe");
+let wipeTl=null;
+const switchFx=(i,p)=>{
+  const dir=((i-p+N)%N)<=N/2?1:-1; // 1 = vers la droite
+  // 1. volet circulaire qui révèle la nouvelle ambiance depuis le pot
+  wipeTl?.progress(1); 
+  wipe.style.background=`linear-gradient(180deg,${FLAVORS[i].bgA},${FLAVORS[i].bgB})`;
+  wipeTl=gsap.timeline({onComplete:()=>{setBg(i);gsap.set(wipe,{visibility:"hidden"})}})
+    .set(wipe,{visibility:"visible",clipPath:"circle(0% at 50% 44%)"})
+    .to(wipe,{clipPath:"circle(150% at 50% 44%)",duration:reduce?.01:1,ease:"power3.inOut"});
+  // 2. le grand nom : l'ancien file dans le sens du changement, le nouveau arrive en face
+  gsap.to(mqs[p],{xPercent:-30*dir,yPercent:-35,autoAlpha:0,duration:.55,ease:"power3.in",overwrite:true});
+  gsap.fromTo(mqs[i],{xPercent:30*dir,yPercent:35,autoAlpha:0},{xPercent:0,yPercent:0,autoAlpha:1,duration:.9,delay:.35,ease:"power3.out",overwrite:true});
+  // 3. nuages : petite poussée
+  gsap.fromTo(".clouds",{x:0},{x:-40*dir,duration:.5,ease:"power2.out",yoyo:true,repeat:1,overwrite:true});
+  window.__fx?.switch(i,p,dir);
+};
+changed.push((i,p)=>{
+  blip(520+i*60); setTaste(i); switchFx(i,p);
+  $$(".titles h2").forEach((el,j)=>gsap.to(el,{autoAlpha:j===i?1:0,duration:.5,ease:"power2.inOut",overwrite:true}));
+  titles[p].out(); titles[i].in({delay:.3});
+  $$(".desc").forEach((el,j)=>gsap.to(el,{autoAlpha:j===i?1:0,duration:.5,ease:"power2.inOut",overwrite:true}));
+  if(profileOn){descs[p].out();descs[i].in({delay:.3})}
+  gsap.to(".pseg",{xPercent:i*100,backgroundColor:FLAVORS[i].c2,duration:.6,ease:"power3.out",overwrite:true}); $(".pagination").setAttribute("aria-valuenow",i+1);
+});
+gsap.set(".pseg",{backgroundColor:FLAVORS[0].c2});
+{const pg=$(".pagination"),bar=$(".pbar",pg);let dragging=false;
+ const fromX=e=>{const r=bar.getBoundingClientRect();const v=Math.floor((e.clientX-r.left)/r.width*N);const cur=Math.round(car.target);goTo(cur+(Math.max(0,Math.min(N-1,v))-wrap(cur,0,N)))};
+ pg.addEventListener("pointerdown",e=>{dragging=true;pg.setPointerCapture(e.pointerId);fromX(e)});
+ pg.addEventListener("pointermove",e=>dragging&&fromX(e));pg.addEventListener("pointerup",()=>dragging=false);
+ pg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();next()}if(e.key==="ArrowLeft"){e.preventDefault();prev()}});}
+
+/* ---------- Indicateur de scroll ---------- */
+const setP=gsap.quickTo(".scroll_indicator","--p",{duration:.3,ease:"power3.out"});
+ScrollTrigger.create({start:0,end:"max",onUpdate:s=>setP(s.progress)});
+
+/* ---------- Sections au scroll ---------- */
+const toggle=(trigger,onIn,onOut,start="top 60%",end="bottom 40%")=>ScrollTrigger.create({trigger,start,end,onEnter:onIn,onEnterBack:onIn,onLeave:onOut,onLeaveBack:onOut});
+// sortie de la gamme : on masque les contrôles
+{const ctrls=".pagination,.discover,.arrows", e={duration:.5,ease:"power2.inOut",overwrite:"auto"};
+ const hideHero=()=>{gsap.to(ctrls,{autoAlpha:0,...e});gsap.to(".stage",{autoAlpha:.25,...e})};
+ const showHero=()=>{gsap.to(ctrls,{autoAlpha:1,...e});gsap.to(".stage",{autoAlpha:1,...e})};
+ ScrollTrigger.create({trigger:".gamme",start:"60% center",onEnter:hideHero,onLeaveBack:showHero});
+ window.__showHero=showHero;}
+// défilement : l'accueil part en profondeur (parallaxe sur chaque calque)
+if(!reduce){
+  const sc={trigger:".gamme",start:"top top",end:"bottom top",scrub:.6};
+  gsap.to(".marquees",{yPercent:-160,xPercent:-12,ease:"none",scrollTrigger:sc});
+  gsap.to(".bgfx",{yPercent:-28,ease:"none",scrollTrigger:sc});
+  gsap.to(".clouds",{yPercent:22,ease:"none",scrollTrigger:sc});
+  gsap.to(".stage canvas",{yPercent:18,scale:.82,ease:"none",scrollTrigger:sc});
+  // sections suivantes : le texte glisse à vitesse différente, puis s'efface vers le haut
+  $$(".profile_inner,.benefits_inner").forEach(el=>{
+    gsap.fromTo(el,{y:90},{y:-90,ease:"none",scrollTrigger:{trigger:el.closest("section"),start:"top bottom",end:"bottom top",scrub:.6}});
+  });
+  gsap.fromTo(".bnav",{y:40},{y:-40,ease:"none",scrollTrigger:{trigger:"#b1",start:"top bottom",endTrigger:"#b4",end:"bottom top",scrub:.6}});
+  // FAQ : les questions arrivent une à une
+  gsap.from(".faq_item",{y:40,autoAlpha:0,duration:.7,ease:"power3.out",stagger:.08,scrollTrigger:{trigger:".faq_list",start:"top 80%",once:true}});
+}
+// profil : fond coloré + texte
+ScrollTrigger.create({trigger:".profile",start:"top 60%",endTrigger:"body",end:"bottom top",
+  onToggle:s=>document.body.classList.toggle("is-profile-active",s.isActive)});
+toggle(".profile",()=>{profileOn=true;descs[car.index].in({delay:.1})},()=>{profileOn=false;descs[car.index].out()});
+// avantages : texte + trait barré + nav latérale
+$$(".benefits").forEach((sec,i)=>{const g=group(sec);gsap.set(sec,{"--line":0});
+  toggle(sec,()=>{g.in({delay:.35});gsap.fromTo(sec,{"--line":0},{"--line":1,duration:.8,ease:"power3.out",delay:1,overwrite:true});blip(330);$$(".bnav a").forEach((a,j)=>a.classList.toggle("is-active",j===i))},
+             ()=>{g.out();$$(".bnav a")[i].classList.remove("is-active")})});
+ScrollTrigger.create({trigger:"#b1",start:"top 60%",endTrigger:"#b4",end:"bottom 40%",onToggle:s=>gsap.to(".bnav",{autoAlpha:s.isActive?1:0,duration:.5,ease:"power2.inOut"})});
+// FAQ titre
+{const g=group($(".faq"));ScrollTrigger.create({trigger:".faq",start:"top 70%",once:true,onEnter:()=>g.in()})}
+// FAQ accordéon
+$$(".faq_item").forEach(it=>{const b=$(".faq_q",it),a=$(".faq_a",it);
+  b.addEventListener("click",()=>{const o=!it.classList.contains("is-open");it.classList.toggle("is-open",o);b.setAttribute("aria-expanded",o);blip(o?700:500);
+    gsap.to(a,{height:o?"auto":0,duration:.5,ease:"power3.inOut",onComplete:()=>ScrollTrigger.refresh()})})});
+
+/* ---------- Loader ---------- */
+{const L=$(".loader"),pct=$(".loader_percent"),o={v:0},upd=()=>pct.textContent=Math.round(o.v)+"%";
+ const top0=()=>{scrollTo(0,0);lenis?.scrollTo(0,{immediate:true,force:true})}; top0(); addEventListener("load",top0); requestAnimationFrame(top0);
+ lenis?.stop(); root.style.overflow="hidden";
+ gsap.set([".navbar",".hud",".gamme .carousel_nav",".stage",".progress",".arrows",".marquees",".bgfx",".clouds"],{autoAlpha:0});
+ gsap.set(document.body,{"--loader-reveal":"100vh"});
+ const fake=gsap.to(o,{v:90,duration:reduce?.2:2.2,ease:"power1.out",onUpdate:upd});
+ const enter=()=>{fake.kill();gsap.to(o,{v:100,duration:.4,ease:"power2.out",onUpdate:upd});
+   gsap.timeline({delay:.5,defaults:{ease:"power3.out"},onComplete:()=>{root.style.overflow="";lenis?.start();ScrollTrigger.refresh();if(scrollY<innerHeight*.5)window.__showHero?.()}})
+    .to(L,{autoAlpha:0,duration:.6,ease:"power2.in",onComplete:()=>L.remove()},0)
+    .to(document.body,{"--loader-reveal":"0vh",duration:1,ease:"power2.out"},.2)
+    .fromTo(".navbar",{autoAlpha:0,yPercent:-120},{autoAlpha:1,yPercent:0,duration:.9},.3)
+    .to([".hud",".progress"],{autoAlpha:1,duration:.4},.3)
+    .fromTo(".hud_right",{x:"10rem",autoAlpha:0},{x:0,autoAlpha:1,duration:.9},.4)
+    .fromTo(".clouds",{autoAlpha:0,y:60},{autoAlpha:1,y:0,duration:1.4},.3)
+    .fromTo(".marquees",{autoAlpha:0,y:-50},{autoAlpha:1,y:0,duration:1.2},.45)
+    .fromTo(".bgfx",{autoAlpha:0},{autoAlpha:.95,duration:1.2},.5)
+    .fromTo(".stage",{autoAlpha:0,scale:1.15},{autoAlpha:1,scale:1,duration:1.6,ease:"power4.out"},.4)
+    .to(".arrows",{autoAlpha:1,duration:.8},.7)
+    .to(".gamme .carousel_nav",{autoAlpha:1,duration:1,onStart:()=>titles[0].in({delay:.2})},.5)};
+ const ready=()=>gsap.delayedCall(reduce?.1:2.4,enter);
+ document.fonts?.ready ? document.fonts.ready.then(ready) : ready();}
+}
+}
+</script>
+<script type="module">
+/* ================= SCÈNE 3D : pots de glace + ingrédients (Three.js) ================= */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+try {
+const stage=document.querySelector(".stage"), back=document.querySelector(".bgfx");
+const F=window.__flavors, car=window.__car, ptr=window.__pointer, gsap=window.gsap;
+const mkRenderer=host=>{const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2)); r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.05;
+  host.appendChild(r.domElement); return r};
+const renderer=mkRenderer(stage), renderer2=mkRenderer(back); // devant (net) / derrière (flou en CSS)
+const mkScene=r=>{const sc=new THREE.Scene(); sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+  sc.add(new THREE.HemisphereLight(0xffffff,0xd8c9a8,1.15));
+  const k=new THREE.DirectionalLight(0xffffff,2.2); k.position.set(3,6,5); sc.add(k);
+  const rm=new THREE.DirectionalLight(0xffffff,1.2); rm.position.set(-5,2,-4); sc.add(rm); return sc};
+const scene=mkScene(renderer), scene2=mkScene(renderer2);
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);
+
+/* ---------- pot ---------- */
+const H=1.7, R0=.74, R1=.96;
+const logo=new Image(); logo.src="logo.png";
+await Promise.all([new Promise(r=>{logo.onload=r;logo.onerror=r}), document.fonts.ready]);
+const label=f=>{
+  const c=document.createElement("canvas"); c.width=2048; c.height=1024; const g=c.getContext("2d");
+  g.translate(0,c.height); g.scale(1,-1); // remet l'étiquette à l'endroit sur le pot
+  g.fillStyle=f.c2; g.fillRect(0,0,c.width,c.height);
+  const gr=g.createLinearGradient(0,0,0,c.height); gr.addColorStop(0,"#ffffff22"); gr.addColorStop(1,"#00000030"); g.fillStyle=gr; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle="#fff"; g.fillRect(0,0,c.width,70); g.fillStyle="#1d1d1d"; g.fillRect(0,c.height-120,c.width,120);
+  for(const u of [.25,.75]){
+    const cx=u*c.width, lw=640, lh=lw*(logo.naturalHeight||189)/(logo.naturalWidth||344);
+    if(logo.naturalWidth) g.drawImage(logo,cx-lw/2,230,lw,lh);
+    g.fillStyle="#fff"; g.font="italic 900 92px 'Libre Franklin', Arial"; g.textAlign="center";
+    g.fillText(f.name.toUpperCase(),cx,230+lh+120);
+  }
+  g.fillStyle=f.c2; g.font="400 44px 'Geist', Arial"; g.textAlign="center";
+  for(const u of [.25,.75]) g.fillText(f.combo.toUpperCase(),u*c.width,c.height-42);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.flipY=false; return t;
+};
+const side=[]; for(let i=0;i<=24;i++){const t=i/24; side.push(new THREE.Vector2(R0+(R1-R0)*t,t*H))}
+const cupGeo=new THREE.LatheGeometry(side,128);
+const hullPts=[]; for(let i=0;i<=24;i++){const t=i/24; hullPts.push(new THREE.Vector2(R0+.07+(R1-R0)*t,-.06+t*(H+.08)))}
+const hullGeo=new THREE.LatheGeometry(hullPts,96);
+const bottomGeo=new THREE.CircleGeometry(R0,64); bottomGeo.rotateX(Math.PI/2);
+const rimGeo=new THREE.TorusGeometry(R1,.05,16,128); rimGeo.rotateX(Math.PI/2);
+const footGeo=new THREE.TorusGeometry(R0,.035,12,96); footGeo.rotateX(Math.PI/2);
+const white=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.35,clearcoat:.4});
+const sticker=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,toneMapped:false}); // contour blanc façon autocollant
+const iceGeo=f=>{
+  const g=new THREE.SphereGeometry(R1*1.03,128,64,0,Math.PI*2,0,Math.PI/2), p=g.attributes.position, col=[], a=new THREE.Color(f.ice), b=new THREE.Color(f.streak), v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i); const h=v.y/(R1*1.03);
+    const n=Math.sin(v.x*5.3+v.z*3.1)*Math.cos(v.z*4.7-v.x*2.2)*.07+Math.sin(v.x*11+v.y*9+v.z*7)*.025;
+    const swirl=Math.sin(Math.atan2(v.z,v.x)*3+h*9)*.06*h;
+    const k=1+n+swirl; v.x*=k; v.z*=k; v.y=v.y*.5*(1+n*.8)+(h>.92?(h-.92)*1.6:0);
+    p.setXYZ(i,v.x,v.y,v.z);
+    const m=Math.max(0,Math.min(1,(Math.sin(v.x*6+v.y*14+Math.cos(v.z*5)*3)-.55)*2.2));
+    const c=a.clone().lerp(b,m*.85); col.push(c.r,c.g,c.b);
+  }
+  g.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals(); return g;
+};
+const TILT=[-.28,.26,.12,.2]; // inclinaison de chaque pot, comme sur les maquettes
+// pots : photos détourées fournies (contour blanc inclus), un plan face à l'écran par saveur
+const POTS=[["pot-bbcute.png?v=2",653,820],["pot-mango.png?v=2",707,820],["pot-sweet.png?v=2",746,820],["pot-tomata.png?v=2",761,820]];
+const tubs=POTS.map(([src,w,h])=>{
+  const t=new THREE.TextureLoader().load(src); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  const grp=new THREE.Group(), H2=4.8;
+  grp.add(new THREE.Mesh(new THREE.PlaneGeometry(H2*w/h,H2),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02,toneMapped:false,depthWrite:false})));
+  scene.add(grp); return grp;
+});
+window.__relabel=()=>{}; // plus d'étiquette dessinée : rien à retraduire sur les pots
+
+/* ---------- ingrédients ---------- */
+const phys=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:.7,clearcoatRoughness:.2,...o});
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+// cornichon : gélule bosselée et légèrement courbée
+const pickleGeo=(()=>{const g=new THREE.CapsuleGeometry(.27,1.15,16,40),p=g.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const b=1+.06*Math.sin(v.y*23+Math.atan2(v.z,v.x)*5)*Math.cos(v.y*11)+.03*Math.sin(v.y*41+v.x*30);
+    v.x*=b;v.z*=b;v.x+=.14*(v.y*v.y);p.setXYZ(i,v.x,v.y,v.z)} g.computeVertexNormals();return g})();
+const pickleMat=phys("#5f8220",{roughness:.32,clearcoat:1,clearcoatRoughness:.12,sheen:.6,sheenColor:new THREE.Color("#b9d36a")});
+// cornichon : la photo fournie, posée sur un plan toujours face à l'écran
+const pickleTex=new THREE.TextureLoader().load("pickle.png"); pickleTex.colorSpace=THREE.SRGBColorSpace; pickleTex.anisotropy=8;
+const picklePlane=new THREE.PlaneGeometry(1.2*485/700*1.6,1.2*1.6);
+const pickleImgMat=new THREE.MeshBasicMaterial({map:pickleTex,transparent:true,alphaTest:.02,toneMapped:false,depthWrite:false});
+const makePickle=()=>{const g=new THREE.Group(); g.add(new THREE.Mesh(picklePlane,pickleImgMat)); g.userData.flat=true; return g};
+// photos détourées fournies : un plan face à l'écran par ingrédient
+const flatImg=(src,w,h,height)=>{const t=new THREE.TextureLoader().load(src); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  const geo=new THREE.PlaneGeometry(height*w/h,height), mat=new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02,toneMapped:false,depthWrite:false});
+  return ()=>{const g=new THREE.Group(); g.add(new THREE.Mesh(geo,mat)); g.userData.flat=true; return g}};
+const MAKERS={splash:flatImg("splash.png?v=2",628,792,3.4),mango:flatImg("mango.png",700,561,1.9),pickle:makePickle,tomato:flatImg("tomato.png",506,480,1.9)};
+// placement par saveur (calque front = net devant le nom, back = flou derrière)
+const SETS=[
+  [{k:"splash",l:"front",x:3.9,y:.1,z:.4,s:1,r:[0,0,0]},{k:"splash",l:"back",x:-4.1,y:-.9,z:-1,s:.95,r:[0,0,2.6]},{k:"splash",l:"back",x:-1.1,y:1.9,z:-3,s:.5,r:[0,0,-.5]}],
+  [{k:"mango",l:"front",x:3,y:-.2,z:1,s:1,r:[0,0,.15]},{k:"mango",l:"back",x:-2.8,y:1.05,z:-1.5,s:.85,r:[0,0,-.3]},{k:"mango",l:"back",x:-1.9,y:-1.9,z:-2,s:.5,r:[0,0,.5]}],
+  [{k:"pickle",l:"front",x:3.2,y:-.45,z:1,s:1.15,r:[0,0,.35]},{k:"pickle",l:"back",x:-3.5,y:.75,z:-1.5,s:1,r:[0,0,-.5]},{k:"pickle",l:"back",x:-.6,y:2.1,z:-3,s:.6,r:[0,0,1.1]}],
+  [{k:"tomato",l:"front",x:2.8,y:1,z:.6,s:1,r:[0,0,.1]},{k:"tomato",l:"back",x:-3.1,y:-.35,z:-1.5,s:.9,r:[0,0,-.25]},{k:"tomato",l:"back",x:1.6,y:-1.6,z:-2,s:.55,r:[0,0,.3]}]];
+const items=SETS.map((set,fi)=>set.map((d,k)=>{const o=MAKERS[d.k](); o.rotation.set(...d.r); (d.l==="front"?scene:scene2).add(o);
+  o.userData={d,k,flat:!!o.userData.flat,a:{ox:0,oy:0,sc:fi===0?1:0}}; o.visible=fi===0; return o}));
+
+/* ---------- transition entre saveurs (appelée par la page) ---------- */
+window.__fx={switch:(i,p,dir=1)=>{
+  items[p].forEach(o=>{const a=o.userData.a; gsap.killTweensOf(a);
+    gsap.to(a,{ox:-dir*2.2,oy:.9,sc:0,duration:.5,ease:"power2.in",onComplete:()=>{o.visible=false}})});
+  items[i].forEach((o,k)=>{const a=o.userData.a; gsap.killTweensOf(a); o.visible=true;
+    gsap.fromTo(a,{ox:dir*2.6,oy:-1.1,sc:0},{ox:0,oy:0,sc:1,duration:1.1,delay:.3+k*.09,ease:"back.out(1.6)"})});
+}};
+
+/* ---------- taille / caméra ---------- */
+let spacing=7, fit=1;
+const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); renderer2.setSize(w,h,false); camera.aspect=w/h;
+  camera.fov=w<700?40:30; camera.updateProjectionMatrix();
+  const halfW=Math.tan(camera.fov*Math.PI/360)*11.5*camera.aspect; spacing=halfW+3.4; fit=Math.min(1,camera.aspect/1.6)};
+new ResizeObserver(resize).observe(stage); resize();
+camera.position.set(0,1.8,11.5); camera.lookAt(0,-.05,0);
+
+/* ---------- boucle ---------- */
+const wrap=(v,min,max)=>{const s=max-min;return(((v-min)%s)+s)%s+min};
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime(), n=tubs.length;
+  tubs.forEach((g,i)=>{
+    const x=wrap(i-car.pos,-n/2,n/2), d=Math.abs(x), p=Math.max(0,1-d);
+    g.visible=d<1.05; // un seul pot à l'écran : l'ancien sort d'un côté, le nouveau entre de l'autre
+    g.scale.setScalar(fit);
+    g.position.set(x*spacing, .45+Math.sin(t*1.1+i)*.06, -d*1.2);
+    g.rotation.set(ptr.sy*.15*p, ptr.sx*.25*p, x*-.4+Math.sin(t*.9+i)*.04);
+  });
+  items.forEach(set=>set.forEach(o=>{ if(!o.visible) return; const {d,k,a}=o.userData;
+    o.position.set((d.x+a.ox)*fit, d.y+a.oy+Math.sin(t*.8+k*1.7)*.12, d.z);
+    o.scale.setScalar(Math.max(.001,d.s*a.sc*(fit*.4+.6)));
+    if(o.userData.flat){o.rotation.set(0,0,d.r[2]+Math.sin(t*.5+k)*.12)} else o.rotation.y=d.r[1]+Math.sin(t*.4+k)*.25; }));
+  renderer.render(scene,camera); renderer2.render(scene2,camera);
+});
+} catch(e){ console.warn("Scène 3D indisponible :",e); }
+</script>
+</body>
+</html>
