@@ -183,6 +183,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .mq-3{font:400 clamp(3.6rem,9vw,8.4rem) "Playball",cursive;color:#c3303a}
 @media (prefers-reduced-motion:reduce){.mq .track,.cloud{animation:none}}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hero_desc{position:absolute;left:calc(var(--page) + 1rem);bottom:calc(var(--p-l) + 1rem);z-index:3;width:min(22rem,calc(100% - 2*var(--page)));color:var(--ink);transition:color .6s;pointer-events:none}
+.hero_desc p{position:absolute;left:0;bottom:0;margin:0;font:400 .95rem/1.5 var(--f-body);text-wrap:pretty}
+@media (max-width:900px){.hero_desc{display:none}}
 .carousel_nav{position:relative;z-index:2;width:100%;max-width:min(560px,90vw);text-align:center;transition:max-width .5s}
 .titles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .titles h2{position:absolute;inset:auto 0 0;font-size:clamp(1.75rem,3vw,2.6rem);text-wrap:balance}
@@ -195,6 +198,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 </style>
 <section class="section gamme" id="gamme">
   <h1 class="u-sr">Joyca</h1>
+  <div class="hero_desc" aria-live="polite"></div>
   <div class="arrows">
     <button class="arrow is-prev" type="button" aria-label="Saveur précédente" data-i18n-aria="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="arrow is-next" type="button" aria-label="Saveur suivante" data-i18n-aria="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -288,17 +292,17 @@ if("scrollRestoration" in history) history.scrollRestoration="manual"; scrollTo(
 /* ================= DONNÉES ================= */
 const FLAVORS = [ // pot = c2 (couleurs de tes barres) · glace = ice / streak
   {name:"BB Cute",      bgA:"#f5ecd9", bgB:"#e4d0a4", c1:"#8a6312", c2:"#D9AB3B", ice:"#f6ead2", streak:"#d9461c",
-   fr:{combo:"Romarin + Citron + Sauce barbecue", line:"Sucrée, salée, fumée.", text:"Une glace crémeuse au romarin et au citron, nappée de sauce barbecue."},
-   en:{combo:"Rosemary + Lemon + Barbecue sauce", line:"Sweet, salty, smoky.", text:"A creamy rosemary and lemon ice cream, drizzled with barbecue sauce."}},
+   fr:{hero:"Dans BB Cute, l'agrume sucré rencontre la gourmandise caramélisée. Éclats croquants, zeste de citron et notes généreuses de cheesecake : la glace réconfort par excellence, joueuse, crémeuse et irrésistiblement mignonne dès la première bouchée.", combo:"Romarin + Citron + Sauce barbecue", line:"Sucrée, salée, fumée.", text:"Une glace crémeuse au romarin et au citron, nappée de sauce barbecue."},
+   en:{hero:"Sweet citrus meets caramelized richness in BB Cute. With crunchy bits, lemon zest, and bold cheesecake notes, this ice cream is the perfect comfort treat playful, creamy, and irresistibly cute from the first bite.", combo:"Rosemary + Lemon + Barbecue sauce", line:"Sweet, salty, smoky.", text:"A creamy rosemary and lemon ice cream, drizzled with barbecue sauce."}},
   {name:"Mango Barjo",  bgA:"#e9f6f5", bgB:"#b5dbdb", c1:"#123f3e", c2:"#347776", ice:"#f7b417", streak:"#e8920e",
-   fr:{combo:"Mangue + Curry", line:"Exotique et épicée.", text:"Une glace à la mangue bien mûre, relevée d'une pointe de curry."},
-   en:{combo:"Mango + Curry", line:"Exotic and spicy.", text:"A ripe mango ice cream with a hint of curry."}},
+   fr:{hero:"Explosion tropicale de mangue juteuse et de douceur épicée, Mango Barjo met du soleil dans chaque cuillère. Lumineuse, exotique et folle de saveurs, c'est une aventure d'été pleine de vie, enveloppée de gourmandise crémeuse.", combo:"Mangue + Curry", line:"Exotique et épicée.", text:"Une glace à la mangue bien mûre, relevée d'une pointe de curry."},
+   en:{hero:"A tropical explosion of juicy mango and spicy sweetness, Mango Barjo brings sunshine to every scoop. Bright, exotic, and wildly flavorful, it’s a vibrant summer adventure wrapped in creamy indulgence.", combo:"Mango + Curry", line:"Exotic and spicy.", text:"A ripe mango ice cream with a hint of curry."}},
   {name:"Sweet Green",  bgA:"#edf7e3", bgB:"#c3e0aa", c1:"#2f4d17", c2:"#6D9D46", ice:"#f4efd2", streak:"#b9ca86",
-   fr:{combo:"Vanille + Cornichon", line:"La douceur verte.", text:"Une vanille crémeuse qui rencontre le croquant acidulé du cornichon."},
-   en:{combo:"Vanilla + Pickle", line:"Green sweetness.", text:"A creamy vanilla that meets the tangy crunch of pickles."}},
+   fr:{hero:"Vive, crémeuse et délicieusement acidulée, Sweet Green marie l'onctuosité de l'avocat à des touches de citron vert et de cornichon. Un délice vert éclatant, audacieux et incroyablement satisfaisant : une cuillère de pure fraîcheur du jardin.", combo:"Vanille + Cornichon", line:"La douceur verte.", text:"Une vanille crémeuse qui rencontre le croquant acidulé du cornichon."},
+   en:{hero:"Vibrant, creamy, and refreshingly tangy, Sweet Green mixes avocado smoothness with hints of lime and cornichon. A bright green delight that feels both bold and unbelievably satisfying a scoop of pure garden freshness.", combo:"Vanilla + Pickle", line:"Green sweetness.", text:"A creamy vanilla that meets the tangy crunch of pickles."}},
   {name:"Tomata Rossa", bgA:"#fcecee", bgB:"#efc0c4", c1:"#5e0f12", c2:"#BA2C2F", ice:"#f2937c", streak:"#e0584a",
-   fr:{combo:"Tomate + Fraise + Saveur basilic", line:"Fruitée et herbacée.", text:"La tomate rouge et la fraise réunies, avec une saveur de basilic."},
-   en:{combo:"Tomato + Strawberry + Basil flavour", line:"Fruity and herby.", text:"Red tomato and strawberry together, with a basil flavour."}}
+   fr:{hero:"Mélange audacieux de tomate sucrée et de gelato crémeux, Tomata Rossa apporte une explosion de fraîcheur inattendue. Onctueuse et légère, cette saveur est parfaite pour les palais aventureux qui aiment être surpris à chaque cuillère.", combo:"Tomate + Fraise + Saveur basilic", line:"Fruitée et herbacée.", text:"La tomate rouge et la fraise réunies, avec une saveur de basilic."},
+   en:{hero:"A daring blend of sweet tomato and creamy gelato, Tomata Rossa brings an unexpected burst of freshness. Smooth, light, this flavor is perfect for adventurous taste-seekers who love surprising twists in every spoonful.", combo:"Tomato + Strawberry + Basil flavour", line:"Fruity and herby.", text:"Red tomato and strawberry together, with a basil flavour."}}
 ];
 let LANG="fr"; try{ if(localStorage.getItem("joyca-lang")==="en") LANG="en"; }catch(e){}
 FLAVORS.forEach(f=>Object.assign(f,f[LANG]));
@@ -344,6 +348,7 @@ const applyTexts=l=>{
   $$("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",d[el.dataset.i18nAria]));
   $(".locale").setAttribute("aria-label",d.lang);
   FLAVORS.forEach(f=>Object.assign(f,f[l]));
+  $$(".hero_desc p").forEach((el,i)=>el.textContent=FLAVORS[i].hero);
   $$(".desc").forEach((el,i)=>{$(".kicker",el).textContent=FLAVORS[i].combo;$("p:last-child",el).textContent=FLAVORS[i].line+" "+FLAVORS[i].text});
   $$(".faq_item").forEach((it,i)=>{$(".faq_q",it).firstChild.textContent=FAQ[l][i][0];$(".faq_a p",it).textContent=FAQ[l][i][1]});
   $$(".locale button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
@@ -353,6 +358,7 @@ let switchLang=l=>{LANG=l;applyTexts(l)}; // version simple, remplacée plus bas
 $$(".locale button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("joyca-lang",b.dataset.lang)}catch(e){}switchLang(b.dataset.lang)}));
 const setTaste=i=>{root.style.setProperty("--taste-1",FLAVORS[i].c1);root.style.setProperty("--taste-2",FLAVORS[i].c2)};
 const setBg=i=>{root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
+$(".hero_desc").innerHTML=FLAVORS.map(f=>`<p data-anim="lines">${esc(f.hero)}</p>`).join("");
 $(".marquees").innerHTML=FLAVORS.map((f,i)=>{const w=`<span>${esc(f.name)}</span>`.repeat(4);return `<div class="mq mq-${i}"><div class="track">${w}${w}</div></div>`}).join("");
 $(".mq").style.visibility="visible"; setBg(0);
 setTaste(0);
@@ -458,6 +464,7 @@ gsap.ticker.add((t,dt)=>{
 
 /* textes saveur + couleurs + dégradé conique + pagination */
 const titles=$$(".titles h2").map(el=>mask(el,"chars"));
+const heroTxt=$$(".hero_desc p").map(el=>mask(el,"lines",{stagger:.06}));
 const descs=$$(".desc").map(el=>group(el));
 gsap.set($$(".titles h2"),{autoAlpha:0});gsap.set($$(".titles h2")[0],{autoAlpha:1});
 gsap.set($$(".desc"),{autoAlpha:0});gsap.set($$(".desc")[0],{autoAlpha:1});
@@ -483,6 +490,7 @@ changed.push((i,p)=>{
   blip(520+i*60); setTaste(i); switchFx(i,p);
   $$(".titles h2").forEach((el,j)=>gsap.to(el,{autoAlpha:j===i?1:0,duration:.5,ease:"power2.inOut",overwrite:true}));
   titles[p].out(); titles[i].in({delay:.3});
+  heroTxt[p].out(); heroTxt[i].in({delay:.45});
   $$(".desc").forEach((el,j)=>gsap.to(el,{autoAlpha:j===i?1:0,duration:.5,ease:"power2.inOut",overwrite:true}));
   if(profileOn){descs[p].out();descs[i].in({delay:.3})}
   gsap.to(".pseg",{xPercent:i*100,backgroundColor:FLAVORS[i].c2,duration:.6,ease:"power3.out",overwrite:true}); $(".pagination").setAttribute("aria-valuenow",i+1);
@@ -501,7 +509,7 @@ ScrollTrigger.create({start:0,end:"max",onUpdate:s=>setP(s.progress)});
 /* ---------- Sections au scroll ---------- */
 const toggle=(trigger,onIn,onOut,start="top 60%",end="bottom 40%")=>ScrollTrigger.create({trigger,start,end,onEnter:onIn,onEnterBack:onIn,onLeave:onOut,onLeaveBack:onOut});
 // sortie de la gamme : on masque les contrôles
-{const ctrls=".pagination,.discover,.arrows", e={duration:.5,ease:"power2.inOut",overwrite:"auto"};
+{const ctrls=".pagination,.discover,.arrows,.hero_desc", e={duration:.5,ease:"power2.inOut",overwrite:"auto"};
  const hideHero=()=>{gsap.to(ctrls,{autoAlpha:0,...e});gsap.to(".stage",{autoAlpha:.25,...e})};
  const showHero=()=>{gsap.to(ctrls,{autoAlpha:1,...e});gsap.to(".stage",{autoAlpha:1,...e})};
  ScrollTrigger.create({trigger:".gamme",start:"60% center",onEnter:hideHero,onLeaveBack:showHero});
@@ -556,7 +564,7 @@ $$(".faq_item").forEach(it=>{const b=$(".faq_q",it),a=$(".faq_a",it);
     .fromTo(".bgfx",{autoAlpha:0},{autoAlpha:.95,duration:1.2},.5)
     .fromTo(".stage",{autoAlpha:0,scale:1.15},{autoAlpha:1,scale:1,duration:1.6,ease:"power4.out"},.4)
     .to(".arrows",{autoAlpha:1,duration:.8},.7)
-    .to(".gamme .carousel_nav",{autoAlpha:1,duration:1,onStart:()=>titles[0].in({delay:.2})},.5)};
+    .to(".gamme .carousel_nav",{autoAlpha:1,duration:1,onStart:()=>{titles[0].in({delay:.2});heroTxt[car.index]?.in({delay:.6})}},.5)};
  const ready=()=>gsap.delayedCall(reduce?.1:2.4,enter);
  document.fonts?.ready ? document.fonts.ready.then(ready) : ready();}
 }
