@@ -195,7 +195,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .mq .track{flex:none;display:flex;white-space:nowrap;animation:mq 34s linear infinite;will-change:transform}
 .mq span{flex:none;padding-right:.4em;line-height:1.15}
 @keyframes mq{to{transform:translateX(-50%)}}
-.mq-0{-webkit-text-stroke:4px #d6a636;color:transparent;font:400 clamp(6rem,15vw,14rem) "Alumni Collegiate",sans-serif;text-transform:uppercase;color:#d6a636}
+.mq-0{font:400 clamp(6rem,15vw,14rem) "Alumni Collegiate",sans-serif;text-transform:uppercase;color:#d6a636;color:transparent;-webkit-text-stroke:3px #d6a636;text-shadow:none}
 .mq-1{font:400 clamp(4.6rem,11.5vw,10.5rem) "Cooper Black",serif;text-transform:uppercase;color:#2f7a74}
 .mq-2{font:400 clamp(6rem,15vw,14rem) "Joyca Playbill","Playbill",serif;text-transform:uppercase;color:#4f8530}
 .mq-3{font:400 clamp(5rem,12.5vw,11.5rem) "Playball",cursive;color:#c3303a}
@@ -214,6 +214,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .dock_bar i{position:absolute;inset:0 auto 0 0;width:calc(var(--sp,0)*100%);background:color-mix(in srgb,var(--mqc,#d6a636) 25%,#fff)}
 .socials{position:absolute;right:2.4rem;bottom:2.2rem;z-index:3;display:flex;gap:2rem}
 .socials a{width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;color:#fff;display:grid;place-items:center}
+.discover[hidden]{display:none!important}
+.socials a{filter:drop-shadow(0 2px 6px #0003)}
 .socials a:hover{background:#ffffff33}.socials svg{width:24px;height:24px}
 @media (max-width:700px){.dock{bottom:5.2rem}.socials{right:1rem;bottom:1.4rem;gap:.6rem}.socials a{width:44px;height:44px}.carousel_nav{left:1rem;bottom:1.6rem;width:45%}}
 .titles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
