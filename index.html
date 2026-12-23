@@ -34,6 +34,7 @@
   --ease-out:cubic-bezier(.215,.61,.355,1);   /* power3.out */
   --ease-inout:cubic-bezier(.645,.045,.355,1);/* power3.inOut */
 }
+@font-face{font-family:"Nunito";src:url(fonts/nunito-bold.ttf) format("truetype");font-weight:700;font-display:swap}
 @font-face{font-family:"Alumni Collegiate";src:url(fonts/alumni-collegiate.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"Cooper Black";src:url(fonts/cooper-black.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"Joyca Playbill";src:url(fonts/playbill.ttf?v=3) format("truetype");font-display:swap}
@@ -77,7 +78,19 @@ p{margin:0}a{color:inherit}
 
 <!-- ============ NAVBAR ============ -->
 <style>
-.navbar{position:fixed;inset:0 0 auto;z-index:20;padding:1.5rem var(--page) 0;color:var(--ink);transition:color .6s}
+.navbar{position:fixed;inset:0 0 auto;z-index:20;padding:2rem 2.5rem 0;color:#fff}
+.nb{display:flex;justify-content:space-between;align-items:center}
+.nb_left,.nb_right{display:flex;align-items:center;gap:1rem}
+.navbar .logo i{height:clamp(40px,4.2vw,58px);filter:drop-shadow(0 2px 8px #0002)}
+.navbar_sound{color:#fff;padding:.5rem;opacity:.9}.navbar_sound svg{width:22px;height:30px}
+.pill,.rbtn{background:#fff;color:#111;border:0;box-shadow:0 6px 20px #0000001a;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.pill{height:48px;padding:0 2.4rem;border-radius:999px;font:700 1rem "Nunito",sans-serif;color:#1d3f7c}
+.rbtn{width:52px;height:52px;border-radius:50%}.rbtn svg{width:22px;height:22px}
+.rbtn[aria-pressed=true]{color:var(--taste-2)}.rbtn[aria-pressed=true] path{fill:currentColor}
+.menu{position:absolute;right:2.5rem;top:calc(2rem + 62px);min-width:15rem;padding:.75rem;border-radius:1.25rem;background:#fff;color:#111;box-shadow:0 16px 40px #0002;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu a{font:700 1.1rem "Nunito",sans-serif;text-decoration:none;padding:.7rem .9rem;border-radius:.75rem}.menu a:hover{background:#f2f2f2}
+.menu .locale{margin-top:.4rem;padding:.4rem .5rem 0;border-top:1px solid #eee;font-weight:700}
 .navbar_inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .navbar_left,.navbar_right{display:flex;align-items:center;gap:var(--p-xl)}
 .navbar_right{justify-content:flex-end}
@@ -94,18 +107,23 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 @media (max-width:767px){.locale,.navbar_left .mono-hide{display:none}.navbar_right{gap:1rem}.navbar_right .button{display:none}.logo i{height:28px}}
 </style>
 <header class="navbar">
-  <div class="navbar_inner">
-    <div class="navbar_left">
-      <button class="navbar_sound" aria-label="Son"><span>ON</span>
+  <div class="nb">
+    <div class="nb_left">
+      <a class="logo" href="#top" aria-label="Joyca"><i></i></a>
+      <button class="navbar_sound" aria-label="Son" aria-pressed="true"><span class="u-sr">ON</span>
         <svg viewBox="0 0 14 8" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="4" y="3" width="2" height="2"/><rect x="8" y="3" width="2" height="2"/><rect x="12" y="3" width="2" height="2"/></svg>
       </button>
     </div>
-    <a class="logo" href="#top" aria-label="Joyca"><i></i></a>
-    <div class="navbar_right">
-      <div class="locale" role="group" aria-label="Langue"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
-      <a class="button is-small js-roll" href="#faq">Contact</a>
+    <div class="nb_right">
+      <a class="pill picard" href="https://www.picard.fr/" target="_blank" rel="noopener" aria-label="Disponible chez Picard">Picard</a>
+      <button class="rbtn" type="button" aria-label="Favoris" aria-pressed="false" data-fav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+      <button class="rbtn menu_btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
+  <nav class="menu" id="menu" hidden>
+    <a href="#top" data-i18n="mHome">Accueil</a><a href="#profil" data-i18n="mFlav">Les saveurs</a><a href="#avantages" data-i18n="mBen">Avantages</a><a href="#faq">FAQ</a>
+    <div class="locale" role="group" aria-label="Langue"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </nav>
 </header>
 
 <!-- ============ HUD (fixe) ============ -->
@@ -132,10 +150,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .bnav svg{width:18px;height:18px}
 @media (max-width:767px){.hud_left{display:none}.bnav a{width:2.5rem}}
 </style>
-<div class="progress"><div class="scroll_indicator"><i class="si-halo"></i><i class="si-mid"></i><i class="si-core"></i><i class="si-hot"></i></div></div>
+<div class="progress" hidden><div class="scroll_indicator"><i class="si-halo"></i><i class="si-mid"></i><i class="si-core"></i><i class="si-hot"></i></div></div>
 <div class="hud" aria-hidden="true">
   <div class="hud_frame">
-    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
     
     <div class="hud_right">
       <div class="bnav">
@@ -159,7 +176,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .arrows{position:absolute;left:50%;top:44%;width:min(1180px,calc(100vw - 2*var(--page) - 3rem));transform:translate(-50%,-50%);display:flex;justify-content:space-between;pointer-events:none;z-index:3}
 .arrow{pointer-events:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);
   border:1.5px solid var(--w40);background:var(--w15);backdrop-filter:blur(.5rem);-webkit-backdrop-filter:blur(.5rem);box-shadow:0 6px 24px #0002;transition:background-color .3s,border-color .3s}
-.arrow{background:#ffffff73;border-color:#ffffffb3}.arrow:hover{background:#ffffffb3;border-color:#fff}
+.arrow{background:#ffffff73;border-color:#ffffffb3;color:#111}.arrow:hover{background:#ffffffb3;border-color:#fff}
 .arrow svg{width:22px;height:22px}
 @media (max-width:600px){.arrows{top:auto;bottom:calc(var(--p-l) + 7.5rem);width:calc(100% - 2*var(--page));transform:translateX(-50%)}.arrow{width:46px;height:46px}}
 .wipe{position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:circle(0% at 50% 44%);visibility:hidden}
@@ -171,22 +188,34 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .cloud.c3{right:-6%;top:58%;width:26vw;height:22vh;opacity:.7;background:radial-gradient(closest-side,#fff 55%,#fff0);animation-duration:18s}
 @keyframes drift{to{transform:translateX(3vw)}}
 .bgfx{position:absolute;inset:0;pointer-events:none;filter:blur(6px);opacity:.95}
-.bgfx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.marquees{position:absolute;left:0;right:0;top:44%;height:clamp(7rem,17vw,15rem);margin-top:calc(clamp(7rem,17vw,15rem) / -2);pointer-events:none;overflow:hidden}
+.ingfx{position:absolute;inset:0;pointer-events:none}
+.ingfx canvas,.bgfx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.marquees{position:absolute;left:0;right:0;top:50%;height:clamp(9rem,22vw,19rem);margin-top:calc(clamp(9rem,22vw,19rem) / -2);pointer-events:none;overflow:hidden}
 .mq{position:absolute;inset:0;display:flex;align-items:center;visibility:hidden}
 .mq .track{flex:none;display:flex;white-space:nowrap;animation:mq 34s linear infinite;will-change:transform}
 .mq span{flex:none;padding-right:.4em;line-height:1.15}
 @keyframes mq{to{transform:translateX(-50%)}}
-.mq-0{font:400 clamp(4.6rem,11vw,10rem) "Alumni Collegiate",sans-serif;text-transform:uppercase;color:#d6a636}
-.mq-1{font:400 clamp(3.4rem,8.4vw,7.8rem) "Cooper Black",serif;text-transform:uppercase;color:#2f7a74}
-.mq-2{font:400 clamp(4.4rem,11vw,10rem) "Joyca Playbill","Playbill",serif;text-transform:uppercase;color:#4f8530}
-.mq-3{font:400 clamp(3.6rem,9vw,8.4rem) "Playball",cursive;color:#c3303a}
+.mq-0{-webkit-text-stroke:4px #d6a636;color:transparent;font:400 clamp(6rem,15vw,14rem) "Alumni Collegiate",sans-serif;text-transform:uppercase;color:#d6a636}
+.mq-1{font:400 clamp(4.6rem,11.5vw,10.5rem) "Cooper Black",serif;text-transform:uppercase;color:#2f7a74}
+.mq-2{font:400 clamp(6rem,15vw,14rem) "Joyca Playbill","Playbill",serif;text-transform:uppercase;color:#4f8530}
+.mq-3{font:400 clamp(5rem,12.5vw,11.5rem) "Playball",cursive;color:#c3303a}
 @media (prefers-reduced-motion:reduce){.mq .track,.cloud{animation:none}}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.hero_desc{position:absolute;left:calc(var(--page) + 1rem);bottom:calc(var(--p-l) + 1rem);z-index:3;width:min(22rem,calc(100% - 2*var(--page)));color:var(--ink);transition:color .6s;pointer-events:none}
-.hero_desc p{position:absolute;left:0;bottom:0;margin:0;font:400 .95rem/1.5 var(--f-body);text-wrap:pretty}
-@media (max-width:900px){.hero_desc{display:none}}
-.carousel_nav{position:relative;z-index:2;width:100%;max-width:min(560px,90vw);text-align:center;transition:max-width .5s}
+.hero_desc{position:absolute;left:2.4rem;bottom:5.5rem;z-index:3;width:min(30rem,calc(100% - 5rem));color:var(--mqc,#d6a636);transition:color .6s;pointer-events:none}
+.hero_desc p{position:absolute;left:0;bottom:0;margin:0;font:700 clamp(1rem,1.35vw,1.3rem)/1.02 "Nunito",sans-serif;text-wrap:pretty}
+.hero_desc p .line{padding-bottom:.04em}
+@media (max-width:700px){.hero_desc{display:none}}
+.carousel_nav{position:absolute;left:2rem;bottom:2.1rem;z-index:3;width:min(330px,calc(100% - 4rem));transition:none}
+.carousel_nav .pagination{max-width:none;margin:0;padding:8px 0}
+.carousel_nav .pbar{height:7px;border-radius:999px}.carousel_nav .pseg{border-radius:999px}
+.dock{position:absolute;left:50%;bottom:4.4rem;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:.9rem;padding:.4rem;border-radius:999px;background:#ffffff59;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dock .rbtn{width:46px;height:46px;box-shadow:none}.dock .rbtn svg{width:18px;height:18px}
+.dock_bar{width:clamp(9rem,19vw,17rem);height:46px;border-radius:999px;background:#fff;overflow:hidden;position:relative}
+.dock_bar i{position:absolute;inset:0 auto 0 0;width:calc(var(--sp,0)*100%);background:color-mix(in srgb,var(--mqc,#d6a636) 25%,#fff)}
+.socials{position:absolute;right:2.4rem;bottom:2.2rem;z-index:3;display:flex;gap:2rem}
+.socials a{width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;color:#fff;display:grid;place-items:center}
+.socials a:hover{background:#ffffff33}.socials svg{width:24px;height:24px}
+@media (max-width:700px){.dock{bottom:5.2rem}.socials{right:1rem;bottom:1.4rem;gap:.6rem}.socials a{width:44px;height:44px}.carousel_nav{left:1rem;bottom:1.6rem;width:45%}}
 .titles{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .titles h2{position:absolute;inset:auto 0 0;font-size:clamp(1.75rem,3vw,2.6rem);text-wrap:balance}
 .pagination{margin-top:var(--p-s);cursor:grab;touch-action:none}
@@ -200,12 +229,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
   <h1 class="u-sr">Joyca</h1>
   <div class="hero_desc" aria-live="polite"></div>
   <div class="arrows">
-    <button class="arrow is-prev" type="button" aria-label="Saveur précédente" data-i18n-aria="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button class="arrow is-next" type="button" aria-label="Saveur suivante" data-i18n-aria="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="arrow is-prev" type="button" aria-label="Saveur précédente" data-i18n-aria="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <button class="arrow is-next" type="button" aria-label="Saveur suivante" data-i18n-aria="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="wipe"></div>
   <div class="clouds" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c3"></i><i class="cloud c2"></i></div>
   <div class="bgfx" aria-hidden="true"></div>
+  <div class="ingfx" aria-hidden="true"></div>
   <div class="marquees" aria-hidden="true"></div>
   <div class="stage" aria-label="Carrousel des saveurs, glisser pour changer" data-i18n-aria="stage"></div>
   <div class="carousel_nav">
@@ -213,8 +243,18 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
     <div class="pagination" role="slider" aria-label="Choisir une saveur" data-i18n-aria="pick" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" tabindex="0">
       <div class="pbar"><div class="pseg"></div></div>
     </div>
-    <div class="discover"><span class="icon-scroll"><svg viewBox="0 0 10 22" fill="currentColor"><g><rect x="4" y="0" width="2" height="2"/></g><g><rect x="4" y="8" width="2" height="2"/></g><g><path d="M1 16h2v2H1zM4 19h2v2H4zM7 16h2v2H7z"/></g></svg></span><span data-i18n="discover">Scroller pour découvrir</span></div>
+    <div class="discover" hidden><span class="icon-scroll"><svg viewBox="0 0 10 22" fill="currentColor"><g><rect x="4" y="0" width="2" height="2"/></g><g><rect x="4" y="8" width="2" height="2"/></g><g><path d="M1 16h2v2H1zM4 19h2v2H4zM7 16h2v2H7z"/></g></svg></span><span data-i18n="discover">Scroller pour découvrir</span></div>
   </div>
+  <div class="dock">
+    <a class="rbtn" href="#top" aria-label="Accueil" data-i18n-aria="mHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg></a>
+    <div class="dock_bar" aria-hidden="true"><i></i></div>
+    <a class="rbtn" href="#profil" aria-label="Les saveurs" data-i18n-aria="mFlav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg></a>
+  </div>
+  <div class="socials">
+    <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+    <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></a>
+  </div>
+
 </section>
 
 <!-- ============ PROFIL SAVEUR ============ -->
@@ -224,7 +264,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .desc{position:absolute;inset:0 0 auto}
 .desc .kicker{font-size:.85rem;font-weight:400;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin-bottom:var(--p-s)}
 .desc h2{font-size:clamp(2.25rem,4.4vw,3.5rem);margin-bottom:var(--p-m)}
-.desc p{font-size:1.15rem;line-height:1.5;max-width:26rem}
+.desc p{font:700 1.2rem/1.35 "Nunito",sans-serif;max-width:26rem}
 @media (max-width:767px){.profile{padding-inline:var(--page);align-items:flex-start;padding-top:calc(var(--nav-h) + 1rem)}}
 </style>
 <section class="section profile" id="profil"><div class="profile_inner"></div></section>
@@ -318,14 +358,14 @@ const FAQ = {
   ["Where can I buy your ice creams?","Sample answer: shops, partner stores or delivery."],
   ["How should I store them?","Sample answer: keep them in the freezer and never refreeze once thawed."]]};
 const I18N = {
- fr:{title:"Joyca — Glaces",discover:"Scroller pour découvrir",stage:"Carrousel des saveurs, glisser pour changer",pick:"Choisir une saveur",prev:"Saveur précédente",next:"Saveur suivante",
+ fr:{mHome:"Accueil",mFlav:"Les saveurs",mBen:"Avantages",title:"Joyca — Glaces",discover:"Scroller pour découvrir",stage:"Carrousel des saveurs, glisser pour changer",pick:"Choisir une saveur",prev:"Saveur précédente",next:"Saveur suivante",
   b1s:"Colorants artificiels",b1t:"Couleurs naturelles",b1p:"Nos teintes viennent des fruits et des plantes, rien d'autre. Texte d'exemple à remplacer.",
   b2s:"Arômes artificiels",b2t:"Des vrais fruits",b2p:"Des fruits mûrs et des ingrédients que l'on reconnaît. Texte d'exemple à remplacer.",
   b3s:"Graisses végétales",b3t:"Lait et crème",b3p:"Une base lactée pour une texture onctueuse, cuillère après cuillère. Texte d'exemple à remplacer.",
   b4s:"Sucre en excès",b4t:"Juste sucrée",b4p:"Un dosage mesuré pour laisser le goût du fruit passer devant. Texte d'exemple à remplacer.",
   faqT:"Foire aux<br>questions",
   nb1:"Couleurs",nb2:"Arômes",nb3:"Lait et crème",nb4:"Sucre",lang:"Langue"},
- en:{title:"Joyca — Ice cream",discover:"Scroll to discover",stage:"Flavour carousel, drag to change",pick:"Choose a flavour",prev:"Previous flavour",next:"Next flavour",
+ en:{mHome:"Home",mFlav:"Flavours",mBen:"Benefits",title:"Joyca — Ice cream",discover:"Scroll to discover",stage:"Flavour carousel, drag to change",pick:"Choose a flavour",prev:"Previous flavour",next:"Next flavour",
   b1s:"Artificial colourings",b1t:"Natural colours",b1p:"Our colours come from fruit and plants, nothing else. Sample text to replace.",
   b2s:"Artificial flavourings",b2t:"Real fruit",b2p:"Ripe fruit and ingredients you can recognise. Sample text to replace.",
   b3s:"Vegetable fats",b3t:"Milk and cream",b3p:"A dairy base for a smooth texture, spoonful after spoonful. Sample text to replace.",
@@ -357,7 +397,8 @@ applyTexts(LANG);
 let switchLang=l=>{LANG=l;applyTexts(l)}; // version simple, remplacée plus bas quand les animations sont chargées
 $$(".locale button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("joyca-lang",b.dataset.lang)}catch(e){}switchLang(b.dataset.lang)}));
 const setTaste=i=>{root.style.setProperty("--taste-1",FLAVORS[i].c1);root.style.setProperty("--taste-2",FLAVORS[i].c2)};
-const setBg=i=>{root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
+const MQC=["#d6a636","#2f7a74","#4f8530","#c3303a"];
+const setBg=i=>{root.style.setProperty("--mqc",MQC[i]);root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
 $(".hero_desc").innerHTML=FLAVORS.map(f=>`<p data-anim="lines">${esc(f.hero)}</p>`).join("");
 $(".marquees").innerHTML=FLAVORS.map((f,i)=>{const w=`<span>${esc(f.name)}</span>`.repeat(4);return `<div class="mq mq-${i}"><div class="track">${w}${w}</div></div>`}).join("");
 $(".mq").style.visibility="visible"; setBg(0);
@@ -431,7 +472,7 @@ const pulse=(trigger,shapes,each)=>{let tl;gsap.set(shapes,{transformOrigin:"50%
 const bars=$$(".navbar_sound rect");let playing=true;
 const bar=b=>{if(!playing)return;const h=gsap.utils.random(2,8,.1);gsap.to(b,{attr:{height:h,y:(8-h)/2},duration:gsap.utils.random(.2,.5),ease:"power1.inOut",onComplete:()=>bar(b)})};
 bars.forEach(bar);
-$(".navbar_sound").addEventListener("click",e=>{muted=!muted;playing=!muted;e.currentTarget.firstElementChild.textContent=muted?"OFF":"ON";
+$(".navbar_sound").addEventListener("click",e=>{muted=!muted;playing=!muted;e.currentTarget.firstElementChild.textContent=muted?"OFF":"ON";e.currentTarget.setAttribute("aria-pressed",!muted);
   if(muted){gsap.killTweensOf(bars);gsap.to(bars,{attr:{height:2,y:3},duration:.3,ease:"power2.out"})}else bars.forEach(bar)});
 
 /* ---------- Icône scroll (3 chevrons en boucle) ---------- */
@@ -504,12 +545,21 @@ gsap.set(".pseg",{backgroundColor:FLAVORS[0].c2});
 
 /* ---------- Indicateur de scroll ---------- */
 const setP=gsap.quickTo(".scroll_indicator","--p",{duration:.3,ease:"power3.out"});
+const setSP=gsap.quickTo(".dock_bar","--sp",{duration:.4,ease:"power3.out"});
+ScrollTrigger.create({start:0,end:"max",onUpdate:s=>setSP(s.progress)});
+{const btn=$(".menu_btn"),m=$("#menu");
+ const close=()=>{if(m.hidden)return;gsap.to(m,{autoAlpha:0,y:-8,duration:.2,onComplete:()=>{m.hidden=true}});btn.setAttribute("aria-expanded","false")};
+ btn.addEventListener("click",()=>{if(m.hidden){m.hidden=false;gsap.fromTo(m,{autoAlpha:0,y:-8},{autoAlpha:1,y:0,duration:.3,ease:"power3.out"});btn.setAttribute("aria-expanded","true");blip(660)}else close()});
+ $$("a",m).forEach(a=>a.addEventListener("click",close));
+ document.addEventListener("click",e=>{if(!m.contains(e.target)&&!btn.contains(e.target))close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});}
+$("[data-fav]").addEventListener("click",e=>{const b=e.currentTarget,on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);gsap.fromTo(b,{scale:.85},{scale:1,duration:.5,ease:"back.out(3)"});blip(on?880:440)});
 ScrollTrigger.create({start:0,end:"max",onUpdate:s=>setP(s.progress)});
 
 /* ---------- Sections au scroll ---------- */
 const toggle=(trigger,onIn,onOut,start="top 60%",end="bottom 40%")=>ScrollTrigger.create({trigger,start,end,onEnter:onIn,onEnterBack:onIn,onLeave:onOut,onLeaveBack:onOut});
 // sortie de la gamme : on masque les contrôles
-{const ctrls=".pagination,.discover,.arrows,.hero_desc", e={duration:.5,ease:"power2.inOut",overwrite:"auto"};
+{const ctrls=".pagination,.discover,.arrows,.hero_desc,.dock,.socials", e={duration:.5,ease:"power2.inOut",overwrite:"auto"};
  const hideHero=()=>{gsap.to(ctrls,{autoAlpha:0,...e});gsap.to(".stage",{autoAlpha:.25,...e})};
  const showHero=()=>{gsap.to(ctrls,{autoAlpha:1,...e});gsap.to(".stage",{autoAlpha:1,...e})};
  ScrollTrigger.create({trigger:".gamme",start:"60% center",onEnter:hideHero,onLeaveBack:showHero});
@@ -519,8 +569,9 @@ if(!reduce){
   const sc={trigger:".gamme",start:"top top",end:"bottom top",scrub:.6};
   gsap.to(".marquees",{yPercent:-160,xPercent:-12,ease:"none",scrollTrigger:sc});
   gsap.to(".bgfx",{yPercent:-28,ease:"none",scrollTrigger:sc});
+  gsap.to(".ingfx",{yPercent:-20,ease:"none",scrollTrigger:sc});
   gsap.to(".clouds",{yPercent:22,ease:"none",scrollTrigger:sc});
-  gsap.to(".stage canvas",{yPercent:18,scale:.82,ease:"none",scrollTrigger:sc});
+  gsap.to(".stage",{yPercent:18,scale:.82,ease:"none",scrollTrigger:sc});
   // sections suivantes : le texte glisse à vitesse différente, puis s'efface vers le haut
   $$(".profile_inner,.benefits_inner").forEach(el=>{
     gsap.fromTo(el,{y:90},{y:-90,ease:"none",scrollTrigger:{trigger:el.closest("section"),start:"top bottom",end:"bottom top",scrub:.6}});
@@ -549,7 +600,7 @@ $$(".faq_item").forEach(it=>{const b=$(".faq_q",it),a=$(".faq_a",it);
 {const L=$(".loader"),pct=$(".loader_percent"),o={v:0},upd=()=>pct.textContent=Math.round(o.v)+"%";
  const top0=()=>{scrollTo(0,0);lenis?.scrollTo(0,{immediate:true,force:true})}; top0(); addEventListener("load",top0); requestAnimationFrame(top0);
  lenis?.stop(); root.style.overflow="hidden";
- gsap.set([".navbar",".hud",".gamme .carousel_nav",".stage",".progress",".arrows",".marquees",".bgfx",".clouds"],{autoAlpha:0});
+ gsap.set([".navbar",".hud",".gamme .carousel_nav",".stage",".progress",".arrows",".marquees",".bgfx",".clouds",".ingfx",".dock",".socials"],{autoAlpha:0});
  gsap.set(document.body,{"--loader-reveal":"100vh"});
  const fake=gsap.to(o,{v:90,duration:reduce?.2:2.2,ease:"power1.out",onUpdate:upd});
  const enter=()=>{fake.kill();gsap.to(o,{v:100,duration:.4,ease:"power2.out",onUpdate:upd});
@@ -563,7 +614,7 @@ $$(".faq_item").forEach(it=>{const b=$(".faq_q",it),a=$(".faq_a",it);
     .fromTo(".marquees",{autoAlpha:0,y:-50},{autoAlpha:1,y:0,duration:1.2},.45)
     .fromTo(".bgfx",{autoAlpha:0},{autoAlpha:.95,duration:1.2},.5)
     .fromTo(".stage",{autoAlpha:0,scale:1.15},{autoAlpha:1,scale:1,duration:1.6,ease:"power4.out"},.4)
-    .to(".arrows",{autoAlpha:1,duration:.8},.7)
+    .to([".arrows",".dock",".socials",".ingfx"],{autoAlpha:1,duration:.8},.7)
     .to(".gamme .carousel_nav",{autoAlpha:1,duration:1,onStart:()=>{titles[0].in({delay:.2});heroTxt[car.index]?.in({delay:.6})}},.5)};
  const ready=()=>gsap.delayedCall(reduce?.1:2.4,enter);
  document.fonts?.ready ? document.fonts.ready.then(ready) : ready();}
@@ -580,12 +631,13 @@ const F=window.__flavors, car=window.__car, ptr=window.__pointer, gsap=window.gs
 const mkRenderer=host=>{const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
   r.setPixelRatio(Math.min(devicePixelRatio,2)); r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.05;
   host.appendChild(r.domElement); return r};
-const renderer=mkRenderer(stage), renderer2=mkRenderer(back); // devant (net) / derrière (flou en CSS)
+const ing=document.querySelector(".ingfx");
+const renderer=mkRenderer(stage), renderer2=mkRenderer(back), renderer3=mkRenderer(ing); // devant (net) / derrière (flou en CSS)
 const mkScene=r=>{const sc=new THREE.Scene(); sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
   sc.add(new THREE.HemisphereLight(0xffffff,0xd8c9a8,1.15));
   const k=new THREE.DirectionalLight(0xffffff,2.2); k.position.set(3,6,5); sc.add(k);
   const rm=new THREE.DirectionalLight(0xffffff,1.2); rm.position.set(-5,2,-4); sc.add(rm); return sc};
-const scene=mkScene(renderer), scene2=mkScene(renderer2);
+const scene=mkScene(renderer), scene2=mkScene(renderer2), scene3=mkScene(renderer3);
 const camera=new THREE.PerspectiveCamera(30,1,.1,100);
 
 /* ---------- pot ---------- */
@@ -665,7 +717,7 @@ const SETS=[
   [{k:"mango",l:"front",x:3,y:-.2,z:1,s:1,r:[0,0,.15]},{k:"mango",l:"back",x:-2.8,y:1.05,z:-1.5,s:.85,r:[0,0,-.3]},{k:"mango",l:"back",x:-1.9,y:-1.9,z:-2,s:.5,r:[0,0,.5]}],
   [{k:"pickle",l:"front",x:3.2,y:-.45,z:1,s:1.15,r:[0,0,.35]},{k:"pickle",l:"back",x:-3.5,y:.75,z:-1.5,s:1,r:[0,0,-.5]},{k:"pickle",l:"back",x:-.6,y:2.1,z:-3,s:.6,r:[0,0,1.1]}],
   [{k:"tomato",l:"front",x:2.8,y:1,z:.6,s:1,r:[0,0,.1]},{k:"tomato",l:"back",x:-3.1,y:-.35,z:-1.5,s:.9,r:[0,0,-.25]},{k:"tomato",l:"back",x:1.6,y:-1.6,z:-2,s:.55,r:[0,0,.3]}]];
-const items=SETS.map((set,fi)=>set.map((d,k)=>{const o=MAKERS[d.k](); o.rotation.set(...d.r); (d.l==="front"?scene:scene2).add(o);
+const items=SETS.map((set,fi)=>set.map((d,k)=>{const o=MAKERS[d.k](); o.rotation.set(...d.r); (d.l==="front"?scene3:scene2).add(o);
   o.userData={d,k,flat:!!o.userData.flat,a:{ox:0,oy:0,sc:fi===0?1:0}}; o.visible=fi===0; return o}));
 
 /* ---------- transition entre saveurs (appelée par la page) ---------- */
@@ -678,7 +730,7 @@ window.__fx={switch:(i,p,dir=1)=>{
 
 /* ---------- taille / caméra ---------- */
 let spacing=7, fit=1;
-const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); renderer2.setSize(w,h,false); camera.aspect=w/h;
+const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); renderer2.setSize(w,h,false); renderer3.setSize(w,h,false); camera.aspect=w/h;
   camera.fov=w<700?40:30; camera.updateProjectionMatrix();
   const halfW=Math.tan(camera.fov*Math.PI/360)*11.5*camera.aspect; spacing=halfW+3.4; fit=Math.min(1,camera.aspect/1.6)};
 new ResizeObserver(resize).observe(stage); resize();
@@ -700,7 +752,7 @@ renderer.setAnimationLoop(()=>{
     o.position.set((d.x+a.ox)*fit, d.y+a.oy+Math.sin(t*.8+k*1.7)*.12, d.z);
     o.scale.setScalar(Math.max(.001,d.s*a.sc*(fit*.4+.6)));
     if(o.userData.flat){o.rotation.set(0,0,d.r[2]+Math.sin(t*.5+k)*.12)} else o.rotation.y=d.r[1]+Math.sin(t*.4+k)*.25; }));
-  renderer.render(scene,camera); renderer2.render(scene2,camera);
+  renderer.render(scene,camera); renderer2.render(scene2,camera); renderer3.render(scene3,camera);
 });
 } catch(e){ console.warn("Scène 3D indisponible :",e); }
 </script>
