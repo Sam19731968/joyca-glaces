@@ -619,18 +619,19 @@ if(!reduce){
   // bascule entre le pot 3D de l'accueil et le pot qui voyage
   ScrollTrigger.create({trigger:".gamme",start:"top+=2 top",end:"max",
     onToggle:st=>{gsap.set(fly,{visibility:st.isActive?"visible":"hidden"});gsap.set(".stage",{autoAlpha:st.isActive?0:1})}});
-  const tl=gsap.timeline({defaults:{ease:"sine.inOut",duration:1},scrollTrigger:{trigger:".gamme",start:"top top",endTrigger:"#b4",end:"bottom bottom",scrub:1.6,invalidateOnRefresh:true}});
-  // chaque étape : le pot change de place (droite / gauche), puis dérive doucement le temps de lire
   const STEPS=[
     [ 24,  6,1.25,-12],   // fiche saveur : à droite
     [-27, 16,1.6 ,  9],   // avantage 1 : à gauche, gros plan sur le haut
     [ 26,  6,1.8 , -7],   // avantage 2 : à droite, l'étiquette
     [-27,-12,1.6 ,  8],   // avantage 3 : à gauche, le bas du pot
     [ 21,  2,1.35,-10]];  // avantage 4 : à droite, recule
-  tl.set(fly,{x:0,y:0,scale:1,rotation:-8});
+  // chaque section a sa propre position : le pot y arrive pendant que la section entre, puis y reste
+  const SECS=[".profile","#b1","#b2","#b3","#b4"];
   STEPS.forEach(([x,y,sc,r],i)=>{
-    tl.to(fly,{x:X(x),y:Y(y),scale:S(sc),rotation:r,duration:1.1,ease:"power2.inOut"})
-      .to(fly,{x:X(x+(x>0?-1.5:1.5)),y:Y(y-3),rotation:r+(r>0?-3:3),duration:.7,ease:"none"});
+    const prev=i?STEPS[i-1]:[0,0,1,-8];
+    gsap.fromTo(fly,{x:X(prev[0]),y:Y(prev[1]),scale:S(prev[2]),rotation:prev[3]},
+      {x:X(x),y:Y(y),scale:S(sc),rotation:r,ease:"power2.inOut",immediateRender:i===0,
+       scrollTrigger:{trigger:SECS[i],start:"top bottom",end:"top 15%",scrub:1.4,invalidateOnRefresh:true}});
   });
   // sortie vers la gamme
   gsap.fromTo(flyImg,{y:0,opacity:1},{y:()=>-innerHeight*.9,opacity:0,ease:"power2.in",immediateRender:false,scrollTrigger:{trigger:".range",start:"top bottom",end:"top 30%",scrub:1.2,invalidateOnRefresh:true}});
