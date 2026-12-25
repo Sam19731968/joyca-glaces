@@ -136,6 +136,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .corner.bl{bottom:-1rem;left:-1rem;border-width:0 0 1px 1px}.corner.br{bottom:-1rem;right:-1rem;border-width:0 1px 1px 0}
 .hud_left,.hud_right{display:flex;flex-direction:column;justify-content:center;gap:var(--p-l)}
 .hud_right{align-items:flex-end;margin-left:auto}
+.cursor{position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border:1.5px solid #fff;border-radius:50%;z-index:9999;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1),background-color .25s,opacity .3s;will-change:transform}
+.cursor.is-on{opacity:1}
+.cursor.is-link{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff}
+.cursor.is-down{width:12px;height:12px;margin:-6px 0 0 -6px}
+@media (hover:hover) and (pointer:fine){html.has-cursor,html.has-cursor *{cursor:none!important}}
+@media (hover:none),(pointer:coarse){.cursor{display:none}}
+.benefits.is-right{justify-content:flex-end}
 .potfly{position:fixed;left:50%;top:43%;z-index:4;pointer-events:none;visibility:hidden}
 .potfly img{display:block;height:var(--ph,78vh);width:auto;filter:drop-shadow(0 30px 40px #0003)}
 .progress{position:fixed;top:.9rem;left:var(--page);right:var(--page);height:1px;background:var(--w10);z-index:21;pointer-events:none}
@@ -152,6 +159,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 .bnav svg{width:18px;height:18px}
 @media (max-width:767px){.hud_left{display:none}.bnav a{width:2.5rem}}
 </style>
+<div class="cursor" aria-hidden="true"></div>
 <div class="potfly" aria-hidden="true"><img alt=""></div>
 <div class="progress" hidden><div class="scroll_indicator"><i class="si-halo"></i><i class="si-mid"></i><i class="si-core"></i><i class="si-hot"></i></div></div>
 <div class="hud" aria-hidden="true">
@@ -280,7 +288,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 @media (max-width:767px){.benefits{padding-inline:var(--page) 4.5rem}}
 </style>
 <div id="avantages"></div>
-<section class="section benefits" id="b1"><div class="benefits_inner">
+<section class="section benefits is-right" id="b1"><div class="benefits_inner">
   <h2 data-anim="lines" data-i18n="b1t">Couleurs naturelles</h2>
   <p data-anim="lines" data-i18n="b1p">Nos teintes viennent des fruits et des plantes, rien d'autre. Texte d'exemple à remplacer.</p>
 </div></section>
@@ -288,7 +296,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
   <h2 data-anim="lines" data-i18n="b2t">Des vrais fruits</h2>
   <p data-anim="lines" data-i18n="b2p">Des fruits mûrs et des ingrédients que l'on reconnaît. Texte d'exemple à remplacer.</p>
 </div></section>
-<section class="section benefits" id="b3"><div class="benefits_inner">
+<section class="section benefits is-right" id="b3"><div class="benefits_inner">
   <h2 data-anim="lines" data-i18n="b3t">Lait et crème</h2>
   <p data-anim="lines" data-i18n="b3p">Une base lactée pour une texture onctueuse, cuillère après cuillère. Texte d'exemple à remplacer.</p>
 </div></section>
@@ -436,10 +444,24 @@ const blip=(f=880)=>{ if(muted||!actx) return; const o=actx.createOscillator(),g
 const unlock=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}};
 addEventListener("pointerdown",unlock,{once:true});addEventListener("keydown",unlock,{once:true});
 
+/* ---------- Curseur (anneau qui suit la souris) ---------- */
+{const cur=$(".cursor");
+ if(cur && matchMedia("(hover:hover) and (pointer:fine)").matches){
+  document.documentElement.classList.add("has-cursor");
+  const qx=gsap.quickTo(cur,"x",{duration:reduce?0:.45,ease:"power3.out"}), qy=gsap.quickTo(cur,"y",{duration:reduce?0:.45,ease:"power3.out"});
+  const HOT='a,button,[role="button"],input,label,.stage,.pagination,.faq_q';
+  addEventListener("pointermove",e=>{qx(e.clientX);qy(e.clientY);cur.classList.add("is-on");
+    cur.classList.toggle("is-link",!!(e.target.closest&&e.target.closest(HOT)))},{passive:true});
+  addEventListener("pointerdown",()=>cur.classList.add("is-down"));
+  addEventListener("pointerup",()=>cur.classList.remove("is-down"));
+  document.addEventListener("pointerleave",()=>cur.classList.remove("is-on"));
+  addEventListener("blur",()=>cur.classList.remove("is-on"));
+ }}
+
 /* ---------- Lenis + ScrollTrigger ---------- */
 let lenis=null;
 if(window.Lenis && !reduce){
-  lenis=new Lenis({autoRaf:false,syncTouch:false});
+  lenis=new Lenis({autoRaf:false,syncTouch:false,lerp:.07,wheelMultiplier:.85,smoothWheel:true});
   lenis.on("scroll",ScrollTrigger.update);
   gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
 }
@@ -597,17 +619,24 @@ if(!reduce){
   // bascule entre le pot 3D de l'accueil et le pot qui voyage
   ScrollTrigger.create({trigger:".gamme",start:"top+=2 top",end:"max",
     onToggle:st=>{gsap.set(fly,{visibility:st.isActive?"visible":"hidden"});gsap.set(".stage",{autoAlpha:st.isActive?0:1})}});
-  const tl=gsap.timeline({defaults:{ease:"power1.inOut"},scrollTrigger:{trigger:".gamme",start:"top top",endTrigger:"#b4",end:"bottom bottom",scrub:.8,invalidateOnRefresh:true}});
-  tl.fromTo(fly,{x:0,y:0,scale:1,rotation:-8},{x:X(24),y:Y(8),scale:S(1.25),rotation:-14,duration:1})   // fiche saveur : à droite, plus grand
-    .to(fly,{x:X(25),y:Y(32),scale:S(2.5),rotation:8,duration:1})     // avantage 1 : gros plan sur le haut
-    .to(fly,{x:X(23),y:Y(4),scale:S(2.7),rotation:-6,duration:1})     // avantage 2 : l'étiquette
-    .to(fly,{x:X(26),y:Y(-26),scale:S(2.5),rotation:7,duration:1})    // avantage 3 : le bas du pot
-    .to(fly,{x:X(20),y:Y(2),scale:S(1.3),rotation:-10,duration:1});   // avantage 4 : recule
+  const tl=gsap.timeline({defaults:{ease:"sine.inOut",duration:1},scrollTrigger:{trigger:".gamme",start:"top top",endTrigger:"#b4",end:"bottom bottom",scrub:1.6,invalidateOnRefresh:true}});
+  // chaque étape : le pot change de place (droite / gauche), puis dérive doucement le temps de lire
+  const STEPS=[
+    [ 24,  6,1.25,-12],   // fiche saveur : à droite
+    [-25, 30,2.4 ,  9],   // avantage 1 : à gauche, gros plan sur le haut
+    [ 24,  2,2.6 , -7],   // avantage 2 : à droite, l'étiquette
+    [-24,-24,2.4 ,  8],   // avantage 3 : à gauche, le bas du pot
+    [ 21,  2,1.35,-10]];  // avantage 4 : à droite, recule
+  tl.set(fly,{x:0,y:0,scale:1,rotation:-8});
+  STEPS.forEach(([x,y,sc,r],i)=>{
+    tl.to(fly,{x:X(x),y:Y(y),scale:S(sc),rotation:r,duration:1.1,ease:"power2.inOut"})
+      .to(fly,{x:X(x+(x>0?-1.5:1.5)),y:Y(y-3),rotation:r+(r>0?-3:3),duration:.7,ease:"none"});
+  });
   // sortie vers la gamme
-  gsap.fromTo(flyImg,{y:0,opacity:1},{y:()=>-innerHeight*.9,opacity:0,ease:"power2.in",immediateRender:false,scrollTrigger:{trigger:".range",start:"top bottom",end:"top 30%",scrub:.6,invalidateOnRefresh:true}});
+  gsap.fromTo(flyImg,{y:0,opacity:1},{y:()=>-innerHeight*.9,opacity:0,ease:"power2.in",immediateRender:false,scrollTrigger:{trigger:".range",start:"top bottom",end:"top 30%",scrub:1.2,invalidateOnRefresh:true}});
   // sections suivantes : le texte glisse à vitesse différente, puis s'efface vers le haut
   $$(".profile_inner,.benefits_inner").forEach(el=>{
-    gsap.fromTo(el,{y:90},{y:-90,ease:"none",scrollTrigger:{trigger:el.closest("section"),start:"top bottom",end:"bottom top",scrub:.6}});
+    gsap.fromTo(el,{y:90},{y:-90,ease:"none",scrollTrigger:{trigger:el.closest("section"),start:"top bottom",end:"bottom top",scrub:1.2}});
   });
   gsap.fromTo(".bnav",{y:40},{y:-40,ease:"none",scrollTrigger:{trigger:"#b1",start:"top bottom",endTrigger:"#b4",end:"bottom top",scrub:.6}});
   // FAQ : les questions arrivent une à une
@@ -626,7 +655,7 @@ ScrollTrigger.create({trigger:"#b1",start:"top 60%",endTrigger:"#b4",end:"bottom
 {const pots=$$(".range_row button");
  if(!reduce){
   gsap.fromTo(pots,{xPercent:i=>260+i*60,yPercent:i=>40-i*10,rotation:i=>25+i*6},{xPercent:0,yPercent:0,rotation:i=>[-10,6,-6,10][i],ease:"power2.out",stagger:.08,
-    scrollTrigger:{trigger:".range",start:"top 85%",end:"center center",scrub:.8}});
+    scrollTrigger:{trigger:".range",start:"top 85%",end:"center center",scrub:1.4}});
   gsap.fromTo(".range_title",{xPercent:30},{xPercent:-30,ease:"none",scrollTrigger:{trigger:".range",start:"top bottom",end:"bottom top",scrub:true}});
   pots.forEach((b,i)=>gsap.to($("img",b),{y:-18,duration:1.4+i*.15,ease:"sine.inOut",yoyo:true,repeat:-1,delay:i*.25}));
  }
