@@ -623,9 +623,9 @@ if(!reduce){
   // chaque étape : le pot change de place (droite / gauche), puis dérive doucement le temps de lire
   const STEPS=[
     [ 24,  6,1.25,-12],   // fiche saveur : à droite
-    [-25, 30,2.4 ,  9],   // avantage 1 : à gauche, gros plan sur le haut
-    [ 24,  2,2.6 , -7],   // avantage 2 : à droite, l'étiquette
-    [-24,-24,2.4 ,  8],   // avantage 3 : à gauche, le bas du pot
+    [-27, 16,1.6 ,  9],   // avantage 1 : à gauche, gros plan sur le haut
+    [ 26,  6,1.8 , -7],   // avantage 2 : à droite, l'étiquette
+    [-27,-12,1.6 ,  8],   // avantage 3 : à gauche, le bas du pot
     [ 21,  2,1.35,-10]];  // avantage 4 : à droite, recule
   tl.set(fly,{x:0,y:0,scale:1,rotation:-8});
   STEPS.forEach(([x,y,sc,r],i)=>{
