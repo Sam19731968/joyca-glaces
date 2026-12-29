@@ -204,6 +204,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 @media (max-width:600px){.arrows{top:auto;bottom:calc(var(--p-l) + 7.5rem);width:calc(100% - 2*var(--page));transform:translateX(-50%)}.arrow{width:46px;height:46px}}
 .wipe{position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:circle(0% at 50% 44%);visibility:hidden}
 .clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.clouds,.bgfx,.ingfx{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - var(--fade,0%)),transparent 100%);mask-image:linear-gradient(180deg,#000 calc(100% - var(--fade,0%)),transparent 100%)}
 .cloud{position:absolute;border-radius:50%;filter:blur(16px);opacity:.92;animation:drift 22s ease-in-out infinite alternate}
 .cloud.c1{left:-8%;top:2%;width:34vw;height:44vh;background:radial-gradient(closest-side,#fff 55%,#fff0),radial-gradient(circle at 70% 40%,#fff 30%,#fff0 31%)}
 .cloud.c2{left:-10%;right:-10%;bottom:-14vh;height:40vh;border-radius:45%;
@@ -627,6 +628,7 @@ if(!reduce){
   gsap.to(".clouds",{yPercent:22,ease:"none",scrollTrigger:sc});
   // plus de trait net entre l'accueil et la suite : le fond texturé monte en fondu, les nuages et ingrédients s'effacent
   gsap.fromTo(".texture",{opacity:0},{opacity:1,ease:"none",scrollTrigger:{trigger:".gamme",start:"top top",end:"75% top",scrub:1}});
+  gsap.fromTo(".gamme",{"--fade":"0%"},{"--fade":"85%",ease:"power1.out",scrollTrigger:{trigger:".gamme",start:"top top",end:"45% top",scrub:.8}});
   gsap.fromTo(".clouds,.bgfx,.ingfx",{opacity:1},{opacity:0,ease:"power1.in",immediateRender:false,scrollTrigger:{trigger:".gamme",start:"10% top",end:"70% top",scrub:1}});
   // le pot quitte l'accueil et suit le défilement (comme la canette de la vidéo)
   const POTSRC=["pot-bbcute.png?v=2","pot-mango.png?v=2","pot-sweet.png?v=2","pot-tomata.png?v=2"];
