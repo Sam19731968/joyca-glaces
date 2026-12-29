@@ -52,11 +52,16 @@ body::before,body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-ev
 body::before{height:100vh;background:radial-gradient(110% 70% at 50% 0%,#ffffffb3 0%,#ffffff40 35%,transparent 65%),linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 100%);transform:translateY(var(--loader-reveal,100vh))}
 body::after{background:radial-gradient(120% 90% at 30% 0%,#ffffff33,transparent 60%),linear-gradient(180deg,var(--taste-2) 0%,color-mix(in srgb,var(--taste-2) 55%,var(--taste-1)) 60%,var(--taste-1) 100%);opacity:0;transition:opacity .9s ease}
 body.is-profile-active::after{opacity:1}
-/* texture du dégradé : grain fin + voile nuageux qui glissent avec le défilement */
-.texture{position:fixed;inset:-20vh 0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.3 0 0 0 -.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1200' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .008' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");background-size:220px 220px,100% 100%;background-repeat:repeat,no-repeat;
-  background-position:0 calc(var(--gy,0px)*-.35),center;mix-blend-mode:soft-light}
+/* fond texturé par saveur : apparaît en douceur pendant qu'on quitte l'accueil, glisse avec le défilement */
+.texture{position:fixed;inset:-20vh 0;z-index:-1;pointer-events:none;opacity:0;will-change:opacity}
+.texture .tx{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.1s ease;transform:translate3d(0,calc(var(--gy,0px)*-.03),0)}
+.texture .tx.is-on{opacity:1}
 body.is-profile-active .texture{opacity:1}
+.texture::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0000002e)}
+.tx-0{background-image:url(tex-bbcute.jpg)}.tx-1{background-image:url(tex-mango.jpg)}.tx-2{background-image:url(tex-sweet.jpg)}.tx-3{background-image:url(tex-tomata.jpg)}
+.lang_btn{font:700 .85rem/1 var(--f-body);letter-spacing:.04em;overflow:hidden}
+.lang_btn span{display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.lang_btn:hover span{transform:translateY(-2px)}
 :root{--ink:var(--taste-1)} body.is-profile-active{--ink:#fff}
 .desc,.benefits_inner{filter:drop-shadow(0 1px 1px #0003) drop-shadow(0 4px 22px #0005)}
 h1,h2,h3{font-family:var(--f-head);font-weight:900;font-style:italic;text-transform:uppercase;margin:0;line-height:1.05;letter-spacing:-.01em}
@@ -122,6 +127,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
     </div>
     <div class="nb_right">
       <a class="pill picard" href="https://www.picard.fr/" target="_blank" rel="noopener" aria-label="Disponible chez Picard"><img src="picard.png?v=2" alt=""></a>
+      <button class="rbtn lang_btn" type="button" aria-label="English"><span>EN</span></button>
       <button class="rbtn menu_btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
@@ -165,7 +171,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 @media (max-width:767px){.hud_left{display:none}.bnav a{width:2.5rem}}
 </style>
 <div class="cursor" aria-hidden="true"></div>
-<div class="texture" aria-hidden="true"></div>
+<div class="texture" aria-hidden="true"><div class="tx tx-0 is-on"></div><div class="tx tx-1"></div><div class="tx tx-2"></div><div class="tx tx-3"></div></div>
 <div class="potfly" aria-hidden="true"><img alt=""></div>
 <div class="progress" hidden><div class="scroll_indicator"><i class="si-halo"></i><i class="si-mid"></i><i class="si-core"></i><i class="si-hot"></i></div></div>
 <div class="hud" aria-hidden="true">
@@ -424,13 +430,16 @@ const applyTexts=l=>{
   $$(".desc").forEach((el,i)=>{$(".kicker",el).textContent=FLAVORS[i].combo;$("p:last-child",el).textContent=FLAVORS[i].line+" "+FLAVORS[i].text});
   $$(".faq_item").forEach((it,i)=>{$(".faq_q",it).firstChild.textContent=FAQ[l][i][0];$(".faq_a p",it).textContent=FAQ[l][i][1]});
   $$(".locale button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
+  {const o=l==="fr"?"en":"fr",lb=$(".lang_btn");lb.dataset.lang=o;$("span",lb).textContent=o.toUpperCase();lb.setAttribute("aria-label",o==="en"?"English":"Français")}
 };
 applyTexts(LANG);
 let switchLang=l=>{LANG=l;applyTexts(l)}; // version simple, remplacée plus bas quand les animations sont chargées
+$(".lang_btn").addEventListener("click",()=>{const o=$(".lang_btn").dataset.lang;try{localStorage.setItem("joyca-lang",o)}catch(e){}
+  if(!reduce&&window.gsap){gsap.fromTo(".lang_btn span",{yPercent:0,opacity:1},{yPercent:-120,opacity:0,duration:.2,ease:"power2.in",onComplete:()=>{switchLang(o);gsap.fromTo(".lang_btn span",{yPercent:120,opacity:0},{yPercent:0,opacity:1,duration:.35,ease:"power3.out"})}})}else switchLang(o)});
 $$(".locale button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("joyca-lang",b.dataset.lang)}catch(e){}switchLang(b.dataset.lang)}));
 const setTaste=i=>{root.style.setProperty("--taste-1",FLAVORS[i].c1);root.style.setProperty("--taste-2",FLAVORS[i].c2)};
 const MQC=["#d6a636","#2f7a74","#4f8530","#c3303a"];
-const setBg=i=>{root.style.setProperty("--mqc",MQC[i]);root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
+const setBg=i=>{document.querySelectorAll(".texture .tx").forEach((t,j)=>t.classList.toggle("is-on",j===i));root.style.setProperty("--mqc",MQC[i]);root.style.setProperty("--bg-a",FLAVORS[i].bgA);root.style.setProperty("--bg-b",FLAVORS[i].bgB)};
 $(".range_row").innerHTML=["pot-bbcute.png?v=2","pot-mango.png?v=2","pot-sweet.png?v=2","pot-tomata.png?v=2"].map((u,i)=>`<button type="button" data-go="${i}" aria-label="${esc(FLAVORS[i].name)}"><img src="${u}" alt=""></button>`).join("");
 $(".hero_desc").innerHTML=FLAVORS.map(f=>`<p data-anim="lines">${esc(f.hero)}</p>`).join("");
 $(".marquees").innerHTML=FLAVORS.map((f,i)=>{const w=`<span>${esc(f.name)}</span>`.repeat(4);return `<div class="mq mq-${i}"><div class="track">${w}${w}</div></div>`}).join("");
@@ -616,6 +625,9 @@ if(!reduce){
   gsap.to(".bgfx",{yPercent:-28,ease:"none",scrollTrigger:sc});
   gsap.to(".ingfx",{yPercent:-20,ease:"none",scrollTrigger:sc});
   gsap.to(".clouds",{yPercent:22,ease:"none",scrollTrigger:sc});
+  // plus de trait net entre l'accueil et la suite : le fond texturé monte en fondu, les nuages et ingrédients s'effacent
+  gsap.fromTo(".texture",{opacity:0},{opacity:1,ease:"none",scrollTrigger:{trigger:".gamme",start:"top top",end:"75% top",scrub:1}});
+  gsap.fromTo(".clouds,.bgfx,.ingfx",{opacity:1},{opacity:0,ease:"power1.in",immediateRender:false,scrollTrigger:{trigger:".gamme",start:"10% top",end:"70% top",scrub:1}});
   // le pot quitte l'accueil et suit le défilement (comme la canette de la vidéo)
   const POTSRC=["pot-bbcute.png?v=2","pot-mango.png?v=2","pot-sweet.png?v=2","pot-tomata.png?v=2"];
   const fly=$(".potfly"), flyImg=$(".potfly img"), small=matchMedia("(max-width:700px)");
