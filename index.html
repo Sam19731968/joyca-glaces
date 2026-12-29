@@ -55,7 +55,7 @@ body.is-profile-active::after{opacity:1}
 /* fond texturé par saveur : apparaît en douceur pendant qu'on quitte l'accueil, glisse avec le défilement */
 .texture{position:fixed;inset:-20vh 0;z-index:-1;pointer-events:none;opacity:0;will-change:opacity}
 .texture .tx{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.1s ease;transform:translate3d(0,calc(var(--gy,0px)*-.03),0)}
-.texture .tx.is-on{opacity:1}
+.texture .tx.is-on{opacity:.38}
 body.is-profile-active .texture{opacity:1}
 .texture::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0000002e)}
 .texture .tx-0{background-image:url(tex-bbcute.jpg)}.texture .tx-1{background-image:url(tex-mango.jpg)}.texture .tx-2{background-image:url(tex-sweet.jpg)}.texture .tx-3{background-image:url(tex-tomata.jpg)}
@@ -154,7 +154,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:1px solid 
 @media (hover:hover) and (pointer:fine){html.has-cursor,html.has-cursor *{cursor:none!important}}
 @media (hover:none),(pointer:coarse){.cursor{display:none}}
 .benefits.is-right{justify-content:flex-end}
-.potfly{position:fixed;left:50%;top:43%;z-index:4;pointer-events:none;visibility:hidden}
+.potfly{position:fixed;left:50%;top:43%;z-index:4;pointer-events:none;visibility:hidden;will-change:transform;backface-visibility:hidden}
 .potfly img{display:block;height:var(--ph,78vh);width:auto;filter:drop-shadow(0 30px 40px #0003)}
 .progress{position:fixed;top:.9rem;left:var(--page);right:var(--page);height:1px;background:var(--w10);z-index:21;pointer-events:none}
 .scroll_indicator{position:relative;height:100%;width:calc(var(--p,0)*100%)}
@@ -431,7 +431,7 @@ const applyTexts=l=>{
   $$(".desc").forEach((el,i)=>{$(".kicker",el).textContent=FLAVORS[i].combo;$("p:last-child",el).textContent=FLAVORS[i].line+" "+FLAVORS[i].text});
   $$(".faq_item").forEach((it,i)=>{$(".faq_q",it).firstChild.textContent=FAQ[l][i][0];$(".faq_a p",it).textContent=FAQ[l][i][1]});
   $$(".locale button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
-  {const o=l==="fr"?"en":"fr",lb=$(".lang_btn");lb.dataset.lang=o;$("span",lb).textContent=o.toUpperCase();lb.setAttribute("aria-label",o==="en"?"English":"Français")}
+  {const o=l==="fr"?"en":"fr",lb=$(".lang_btn");lb.dataset.lang=o;$("span",lb).textContent=l.toUpperCase();lb.setAttribute("aria-label",o==="en"?"Langue : français. Passer en anglais":"Language: English. Switch to French")}
 };
 applyTexts(LANG);
 let switchLang=l=>{LANG=l;applyTexts(l)}; // version simple, remplacée plus bas quand les animations sont chargées
@@ -636,9 +636,10 @@ if(!reduce){
   const setPot=i=>{flyImg.src=POTSRC[i]};
   POTSRC.forEach(u=>{const im=new Image();im.src=u}); setPot(car.index);
   changed.push(i=>setPot(i));
-  const sizeFly=()=>fly.style.setProperty("--ph",(78*Math.min(1,innerWidth/innerHeight/1.6))+"vh");
+  // image dessinée à sa taille maxi puis réduite : reste nette et ne se redessine pas pendant le mouvement
+  const K=1.8; const sizeFly=()=>fly.style.setProperty("--ph",(78*K*Math.min(1,innerWidth/innerHeight/1.6))+"vh");
   sizeFly(); addEventListener("resize",sizeFly); gsap.set(fly,{xPercent:-50,yPercent:-50});
-  const X=v=>()=>(small.matches?v*.35:v)*innerWidth/100, Y=v=>()=>v*innerHeight/100, S=v=>()=>small.matches?Math.min(v,1.3):v;
+  const X=v=>()=>(small.matches?v*.35:v)*innerWidth/100, Y=v=>()=>v*innerHeight/100, S=v=>()=>(small.matches?Math.min(v,1.3):v)/K;
   // bascule entre le pot 3D de l'accueil et le pot qui voyage
   ScrollTrigger.create({trigger:".gamme",start:"top+=2 top",end:"max",
     onToggle:st=>{gsap.set(fly,{visibility:st.isActive?"visible":"hidden"});gsap.set(".stage",{autoAlpha:st.isActive?0:1})}});
@@ -648,14 +649,10 @@ if(!reduce){
     [ 26,  6,1.8 , -7],   // avantage 2 : à droite, l'étiquette
     [-27,-12,1.6 ,  8],   // avantage 3 : à gauche, le bas du pot
     [ 21,  2,1.35,-10]];  // avantage 4 : à droite, recule
-  // chaque section a sa propre position : le pot y arrive pendant que la section entre, puis y reste
-  const SECS=[".profile","#b1","#b2","#b3","#b4"];
-  STEPS.forEach(([x,y,sc,r],i)=>{
-    const prev=i?STEPS[i-1]:[0,0,1,-8];
-    gsap.fromTo(fly,{x:X(prev[0]),y:Y(prev[1]),scale:S(prev[2]),rotation:prev[3]},
-      {x:X(x),y:Y(y),scale:S(sc),rotation:r,ease:"power2.inOut",immediateRender:i===0,
-       scrollTrigger:{trigger:SECS[i],start:"top bottom",end:"top 15%",scrub:1.4,invalidateOnRefresh:true}});
-  });
+  // une seule timeline continue : déplacement fluide pendant que la section entre, petite pause quand elle est en place
+  const tl=gsap.timeline({defaults:{ease:"sine.inOut"},scrollTrigger:{trigger:".profile",start:"top bottom",endTrigger:"#b4",end:"top 15%",scrub:1.1,invalidateOnRefresh:true}});
+  tl.fromTo(fly,{x:0,y:0,scale:S(1),rotation:-8},{x:X(STEPS[0][0]),y:Y(STEPS[0][1]),scale:S(STEPS[0][2]),rotation:STEPS[0][3],duration:.85,immediateRender:true});
+  STEPS.slice(1).forEach(([x,y,sc,r])=>{tl.to({},{duration:.15}).to(fly,{x:X(x),y:Y(y),scale:S(sc),rotation:r,duration:.85})});
   // sortie vers la gamme
   gsap.fromTo(flyImg,{y:0,opacity:1},{y:()=>-innerHeight*.9,opacity:0,ease:"power2.in",immediateRender:false,scrollTrigger:{trigger:".range",start:"top bottom",end:"top 30%",scrub:1.2,invalidateOnRefresh:true}});
   // sections suivantes : le texte glisse à vitesse différente, puis s'efface vers le haut
