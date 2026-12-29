@@ -436,7 +436,7 @@ const applyTexts=l=>{
 applyTexts(LANG);
 let switchLang=l=>{LANG=l;applyTexts(l)}; // version simple, remplacée plus bas quand les animations sont chargées
 $(".lang_btn").addEventListener("click",()=>{const o=$(".lang_btn").dataset.lang;try{localStorage.setItem("joyca-lang",o)}catch(e){}
-  if(!reduce&&window.gsap){gsap.fromTo(".lang_btn span",{yPercent:0,opacity:1},{yPercent:-120,opacity:0,duration:.2,ease:"power2.in",onComplete:()=>{switchLang(o);gsap.fromTo(".lang_btn span",{yPercent:120,opacity:0},{yPercent:0,opacity:1,duration:.35,ease:"power3.out"})}})}else switchLang(o)});
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.gsap){gsap.fromTo(".lang_btn span",{yPercent:0,opacity:1},{yPercent:-120,opacity:0,duration:.2,ease:"power2.in",onComplete:()=>{switchLang(o);gsap.fromTo(".lang_btn span",{yPercent:120,opacity:0},{yPercent:0,opacity:1,duration:.35,ease:"power3.out"})}})}else switchLang(o)});
 $$(".locale button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("joyca-lang",b.dataset.lang)}catch(e){}switchLang(b.dataset.lang)}));
 const setTaste=i=>{root.style.setProperty("--taste-1",FLAVORS[i].c1);root.style.setProperty("--taste-2",FLAVORS[i].c2)};
 const MQC=["#d6a636","#2f7a74","#4f8530","#c3303a"];
